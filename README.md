@@ -32,6 +32,8 @@ The screenshots show fictitious demo data; companies, people and addresses are m
 - **Today panel** with the follow-ups that are due, the next interviews and the applications that have waited more than 21 days for an answer.
 - **Documents in one place:** drop files anywhere on the page or paste them with Ctrl+V. The inbox proposes the application, the kind (cover letter, CV, certificate, complete application) and a file name such as `2026-11-17_Müller_GmbH_Anschreiben.pdf`. PDFs, images and text open in a viewer.
 - **Four views** (list, cards, board with drag and drop, map) with live search, filters and a result count, sortable columns, favorites and bulk actions. Deleted entries stay in a trash for 7 days and a message offers "Undo".
+- **Saved views:** three built-in views above the filters (open, waiting for an answer, follow-up due) with their counts, and your own: save the current search and filters under a name.
+- **Statistics that lead somewhere:** the numbers show how things develop (sent compared with the 30 days before, the oldest overdue follow-up) and open the list with exactly those applications when you click them.
 - **Quick add:** paste the link of a job posting and the company is read from it. Forms show errors at the field, keep a draft and ask before unsaved entries are thrown away.
 - **Statistics** with the response rate, the days until an answer and a Sankey diagram from sending to the outcome.
 - **Your data stays yours:** CSV, XLSX, ODS and JSON import with a preview, CSV export, a calendar file (.ics) for follow-ups and interviews, and backups of the database and the uploaded files.

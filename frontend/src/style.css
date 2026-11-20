@@ -38,6 +38,9 @@
   --toast-ink: var(--n50);
 
   --danger: var(--red-600); --danger-soft: var(--red-100); --danger-ink: var(--red-700);
+  /* red is for errors and deleting only: a rejection is a status, an overdue date a warning */
+  --rejected: var(--n800); --rejected-soft: var(--n200); --rejected-ink: var(--n900);
+  --warning: var(--amber-600); --warning-soft: var(--amber-100); --warning-ink: var(--amber-700);
   --offer: var(--green-600); --offer-fill: var(--green-600);
 
   /* status: marker/line, soft background, text on that background */
@@ -135,11 +138,11 @@ tr.unsure td:first-child { box-shadow: inset 4px 0 0 var(--unsure); }
 tr.applied td:first-child { box-shadow: inset 4px 0 0 var(--applied); }
 tr.interview td:first-child { box-shadow: inset 4px 0 0 var(--interview); }
 tr.rejected td { color: var(--mid); }
-tr.rejected td:first-child { box-shadow: inset 4px 0 0 var(--danger); }
-tr.rejected a, tr.rejected .name { color: var(--mid); text-decoration: line-through; text-decoration-color: var(--danger); }
+tr.rejected td:first-child { box-shadow: inset 4px 0 0 var(--rejected); }
+tr.rejected a, tr.rejected .name { color: var(--mid); text-decoration: line-through; text-decoration-color: var(--rejected); }
 tr.offer .name, tr.offer .row-open { font-weight: 600; }
 tr.offer td:first-child { box-shadow: inset 4px 0 0 var(--offer); }
-.overdue { white-space: nowrap; font-weight: 600; color: var(--danger-ink); }
+.overdue { white-space: nowrap; font-weight: 600; color: var(--warning-ink); }
 .overdue svg { vertical-align: -2px; margin-right: .3rem; }
 
 .empty, .error { padding: 1.5rem 0; margin: 0; color: var(--mid); }
@@ -231,8 +234,8 @@ button.link { border: none; background: none; padding: 0; color: var(--green); t
 .card.applied { box-shadow: inset 4px 0 0 var(--applied); }
 .card.interview { box-shadow: inset 4px 0 0 var(--interview); }
 .card.offer { box-shadow: inset 4px 0 0 var(--offer); }
-.card.rejected { color: var(--mid); box-shadow: inset 4px 0 0 var(--danger); }
-.card.rejected .card-title { text-decoration: line-through; text-decoration-color: var(--danger); }
+.card.rejected { color: var(--mid); box-shadow: inset 4px 0 0 var(--rejected); }
+.card.rejected .card-title { text-decoration: line-through; text-decoration-color: var(--rejected); }
 .card-head { display: flex; justify-content: space-between; align-items: start; gap: .5rem; }
 .card-title { margin: 0; font-size: var(--fs-16); font-weight: 600; overflow-wrap: anywhere; }
 .card-position { margin: 0; font-size: var(--fs-14); }
@@ -243,17 +246,17 @@ button.link { border: none; background: none; padding: 0; color: var(--green); t
 .badge.unsure { background: var(--unsure-soft); border-color: var(--unsure); color: var(--unsure-ink);  }
 .badge.applied { background: var(--applied-soft); border-color: var(--applied); color: var(--applied-ink); }
 .badge.interview { background: var(--interview-soft); border-color: var(--interview); color: var(--interview-ink); }
-.badge.rejected { background: var(--danger-soft); border-color: var(--danger); color: var(--danger-ink); }
+.badge.rejected { background: var(--rejected-soft); border-color: var(--rejected); color: var(--rejected-ink); }
 .badge.offer { background: var(--green-600); border-color: var(--green-600); color: var(--on-color); }
 select.badge { width: auto; padding: .25rem .4rem; font-size: var(--fs-14); font-weight: 600; cursor: pointer; }
 select.badge option { background: var(--surface); color: var(--ink); font-weight: 400; }
 .status-cell { display: inline-flex; align-items: center; gap: .35rem; }
 .status-cell .ico { color: var(--c, var(--planned)); }
-.status-cell.unsure { --c: var(--unsure); } .status-cell.applied { --c: var(--applied); } .status-cell.interview { --c: var(--interview); } .status-cell.rejected { --c: var(--danger); } .status-cell.offer { --c: var(--offer); }
+.status-cell.unsure { --c: var(--unsure); } .status-cell.applied { --c: var(--applied); } .status-cell.interview { --c: var(--interview); } .status-cell.rejected { --c: var(--rejected); } .status-cell.offer { --c: var(--offer); }
 .ico { flex: none; width: 1rem; height: 1rem; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.15em; }
 
 /* status icons in the filters and board columns take the status color */
-.chip-ico.unsure { color: var(--unsure); } .chip-ico.applied { color: var(--applied); } .chip-ico.interview { color: var(--interview); } .chip-ico.rejected { color: var(--danger); } .chip-ico.offer { color: var(--offer); } .chip-ico { margin-right: .3rem; }
+.chip-ico.unsure { color: var(--unsure); } .chip-ico.applied { color: var(--applied); } .chip-ico.interview { color: var(--interview); } .chip-ico.rejected { color: var(--rejected); } .chip-ico.offer { color: var(--offer); } .chip-ico { margin-right: .3rem; }
 .filters button.active .chip-ico { color: inherit; }
 .map { height: min(70vh, 640px); min-height: 360px; border: 1px solid var(--line); background: var(--tint); }
 .map-note { margin: .5rem 0 0; }
@@ -274,7 +277,7 @@ select.badge option { background: var(--surface); color: var(--ink); font-weight
 .logo.initials.unsure { background: var(--violet-600); }
 .logo.initials.applied { background: var(--blue-600); }
 .logo.initials.interview { background: var(--amber-700); }
-.logo.initials.rejected { background: var(--red-600); }
+.logo.initials.rejected { background: var(--n700); }
 .logo.initials.offer { background: var(--green-600); }
 .dialog h2.company { gap: .9rem; }
 .card-head .company { min-width: 0; }
@@ -317,12 +320,12 @@ tbody tr.group-row:hover td { background: var(--tint); }
 .board-card.unsure { box-shadow: inset 3px 0 0 var(--unsure); }
 .board-card.applied { box-shadow: inset 3px 0 0 var(--applied); }
 .board-card.interview { box-shadow: inset 3px 0 0 var(--interview); }
-.board-card.rejected { box-shadow: inset 3px 0 0 var(--danger); }
+.board-card.rejected { box-shadow: inset 3px 0 0 var(--rejected); }
 .board-card.offer { box-shadow: inset 3px 0 0 var(--offer); }
 .board-card p { margin: 0; font-size: var(--fs-14); }
 .board-card .card-title { font-size: var(--fs-14); overflow-wrap: anywhere; }
 .board-card .logo { width: 1.6rem; height: 1.6rem; font-size: var(--fs-12); }
-.board-card .due { color: var(--danger-ink); font-weight: 600; }
+.board-card .due { color: var(--warning-ink); font-weight: 600; }
 .board-card select.badge { justify-self: start; }
 
 /* ---- history ---- */
@@ -333,7 +336,7 @@ tbody tr.group-row:hover td { background: var(--tint); }
 .timeline li.unsure { --c: var(--unsure); }
 .timeline li.applied { --c: var(--applied); }
 .timeline li.interview { --c: var(--interview); }
-.timeline li.rejected { --c: var(--danger); }
+.timeline li.rejected { --c: var(--rejected); }
 .timeline li.offer { --c: var(--offer); }
 .timeline .sub { display: block; }
 .timeline .pre { white-space: pre-wrap; word-break: break-word; }
@@ -384,6 +387,8 @@ tbody tr.group-row:hover td { background: var(--tint); }
   --toast-bg: var(--n800);
   --toast-ink: var(--n50);
   --danger: var(--red-500); --danger-soft: var(--red-900); --danger-ink: #F2A8A3;
+  --rejected: var(--n300); --rejected-soft: var(--n700); --rejected-ink: var(--n50);
+  --warning: var(--amber-500); --warning-soft: var(--amber-900); --warning-ink: #F5C77E;
   --offer: var(--green-500);
   --planned-soft: var(--n800); --planned-ink: var(--n100);
   --unsure: var(--violet-500); --unsure-soft: var(--violet-900); --unsure-ink: #CDB9F2;
@@ -509,7 +514,7 @@ tbody tr.group-row:hover td { background: var(--tint); }
 select.status-select { font-size: var(--fs-14); padding: .2rem .4rem; }
 select.kind-select { width: auto; font-size: var(--fs-14); font-weight: 600; padding: .2rem .4rem; border-color: var(--k, var(--line)); background: var(--k-soft, var(--surface)); color: var(--k-ink, var(--mid)); }
 .next-date { font-size: var(--fs-14); font-weight: 600; padding: .15rem .5rem; border: 1px solid var(--interview); background: var(--interview-soft); color: var(--interview-ink); }
-.next-date.due { border-color: var(--danger); background: var(--danger-soft); color: var(--danger-ink); }
+.next-date.due { border-color: var(--warning); background: var(--warning-soft); color: var(--warning-ink); }
 .quick-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: .4rem; }
 .quick-actions a { border: 1px solid var(--line); background: var(--surface); padding: .25rem .6rem; font-size: var(--fs-14); font-weight: 400; text-decoration: none; color: var(--ink); }
 .quick-actions a:hover { background: var(--tint); }
@@ -528,7 +533,7 @@ select.kind-select { width: auto; font-size: var(--fs-14); font-weight: 600; pad
 .st.now.applied i { background: var(--applied); border-color: var(--applied); box-shadow: 0 0 0 3px var(--applied-soft); }
 .st.now.interview i { background: var(--interview); border-color: var(--interview); box-shadow: 0 0 0 3px var(--interview-soft); }
 .st.now.offer i { background: var(--offer); border-color: var(--offer); box-shadow: 0 0 0 3px var(--tint); }
-.st.now.rejected i { background: var(--danger); border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
+.st.now.rejected i { background: var(--rejected); border-color: var(--rejected); box-shadow: 0 0 0 3px var(--rejected-soft); }
 
 .tabs { display: flex; border-bottom: 1px solid var(--line); }
 .tabs button { border: none; border-bottom: 3px solid transparent; background: none; padding: .5rem .9rem; font-size: var(--fs-14); color: var(--ink); }
@@ -631,7 +636,7 @@ select.kind-select { width: auto; font-size: var(--fs-14); font-weight: 600; pad
 .pin { display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--n950); border-radius: 50%; background: var(--n600); color: #FFFFFF; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); }
 .pin svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .pin.unsure { background: var(--violet-600); } .pin.applied { background: var(--blue-600); } .pin.interview { background: var(--amber-700); }
-.pin.rejected { background: var(--red-600); } .pin.offer { background: var(--green-600); }
+.pin.rejected { background: var(--n700); } .pin.offer { background: var(--green-600); }
 .pin.approx { border-style: dashed; opacity: .8; }
 .pin.mini { display: inline-grid; width: 1.35rem; height: 1.35rem; margin-right: .35rem; vertical-align: middle; box-shadow: none; }
 .pin.mini .ico { width: .85rem; height: .85rem; stroke: #FFFFFF; }
@@ -718,3 +723,42 @@ main:focus { outline: none; }
 .page-drop { position: fixed; inset: 0; z-index: 1100; background: var(--overlay); display: grid; place-items: center; pointer-events: none; }
 .page-drop span { background: var(--surface); border: 2px dashed var(--green); padding: 1.5rem 2.5rem; font-size: var(--fs-18); font-weight: 600; }
 @media (max-width: 560px) { .inbox-fields { grid-template-columns: 1fr; } }
+/* ---- numbers and technical values (research on colour and type for admin tools) ---- */
+.mono { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; }
+th.num, td.num { text-align: right; }
+.rel { color: var(--faint); font-size: var(--fs-12); white-space: nowrap; }
+.files .doc-open, .files .doc-name, .viewer-title strong { font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size: var(--fs-14); font-weight: 500; }
+/* ---- saved views ---- */
+.views { display: flex; flex-wrap: wrap; gap: .4rem .5rem; align-items: center; margin: 0 0 .75rem; }
+.views .label { color: var(--faint); font-size: var(--fs-14); margin-right: .15rem; }
+.view-chip { display: inline-flex; align-items: stretch; }
+.view-chip > button { border-radius: 999px; font-size: var(--fs-14); }
+.view-chip.active > button:first-child { background: var(--n900); border-color: var(--n900); color: var(--n0); }
+:root[data-theme="dark"] .view-chip.active > button:first-child { background: var(--n50); border-color: var(--n50); color: var(--n900); }
+.view-chip > .view-remove { border-radius: 999px; margin-left: -1px; padding: 0 .55rem; color: var(--faint); font-size: var(--fs-12); }
+.view-add { border-radius: 999px; border-style: dashed; font-size: var(--fs-14); }
+.view-save { display: inline-flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.view-save input { width: 14rem; }
+/* ---- statistics: numbers that open the list ---- */
+.tile small { color: var(--mid); font-size: var(--fs-12); }
+button.tile, button.funnel-row { font: inherit; color: inherit; text-align: left; cursor: pointer; }
+button.tile { align-content: start; border: 1px solid var(--line); background: var(--surface); }
+button.tile.warn { border-color: var(--interview); box-shadow: inset 4px 0 0 var(--interview); }
+.tile.drill strong::after { content: ' →'; color: var(--faint); font-weight: 400; font-size: var(--fs-16); }
+button.tile:hover:not(:disabled), button.funnel-row:hover { background: var(--tint); }
+button.tile:disabled { cursor: default; opacity: 1; }
+button.tile:disabled strong::after { content: ''; }
+button.funnel-row { width: 100%; border: none; background: none; padding: .15rem 0; }
+button.funnel-row .funnel-label { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+/* ---- list of errors on top of a form, other applications at the company ---- */
+.error-summary { border: 1px solid var(--danger); background: var(--danger-soft); color: var(--danger-ink); padding: .7rem .9rem; box-shadow: inset 4px 0 0 var(--danger); font-size: var(--fs-14); }
+.error-summary strong { display: block; margin-bottom: .2rem; }
+.error-summary ul { margin: 0; padding-left: 1.1rem; }
+.error-summary a { color: var(--danger-ink); font-weight: 600; }
+.related { margin-top: 1rem; }
+.related h4 { margin: 0 0 .35rem; font-size: var(--fs-14); }
+.related ul { list-style: none; margin: 0 0 .5rem; padding: 0; }
+.related li { display: flex; flex-wrap: wrap; gap: .3rem .7rem; align-items: baseline; padding: .45rem 0; border-top: 1px solid var(--line); font-size: var(--fs-14); }
+.related li:first-child { border-top: 0; }
+.related button.link { font-weight: 600; }
+.view-count { margin-left: .4rem; font-variant-numeric: tabular-nums; }

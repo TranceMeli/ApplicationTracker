@@ -4,16 +4,19 @@ import { STATUS_KEYS } from './constants'
 export const CHANNEL_KEYS = ['email', 'portal', 'post', 'phone', 'personal']
 export const WORK_MODE_KEYS = ['onsite', 'hybrid', 'remote']
 
-// Order here = column order in the table and field order in the form.
+// Order here = column order in the table and field order in the form. The name comes first in the table, then what you
+// scan for (position, status, type); the number and the contact details are there but not switched on by default.
 // locked: always visible | tableable: can be a table column | formable: false = not in form
 // group: the section of the detail view the field belongs to by default (fields without one are in its header)
 export const FIELDS = [
-  { key: 'id', label: 'table.nr', tableable: true, defaultTable: true, formable: false },
-  { key: 'date', group: 'dates', label: 'field.date', type: 'date', tableable: true, defaultTable: true },
   { key: 'company', label: 'field.company', type: 'text', locked: true, required: true, tableable: true },
   { key: 'position', label: 'field.position', type: 'text', tableable: true, defaultTable: true },
-  { key: 'contact_person', group: 'contact', label: 'field.contactPerson', type: 'text', tableable: true, defaultTable: true },
-  { key: 'email', group: 'contact', label: 'field.email', type: 'email', tableable: true, defaultTable: true },
+  { key: 'status', label: 'field.status', type: 'select', options: STATUS_KEYS, optionsPrefix: 'status', noEmpty: true, locked: true, tableable: true, defaultTable: true },
+  { key: 'kind', label: 'field.kind', type: 'text', tableable: true, defaultTable: true },
+  { key: 'id', label: 'table.nr', tableable: true, formable: false },
+  { key: 'date', group: 'dates', label: 'field.date', type: 'date', tableable: true, defaultTable: true },
+  { key: 'contact_person', group: 'contact', label: 'field.contactPerson', type: 'text', tableable: true },
+  { key: 'email', group: 'contact', label: 'field.email', type: 'email', tableable: true },
   { key: 'phone', group: 'contact', label: 'field.phone', type: 'tel', tableable: true },
   { key: 'follow_up', group: 'dates', label: 'field.followUp', type: 'date', tableable: true, defaultTable: true },
   { key: 'interview_date', group: 'dates', label: 'field.interviewDate', type: 'date', tableable: true },
@@ -25,8 +28,6 @@ export const FIELDS = [
   { key: 'street', group: 'place', label: 'field.street', type: 'text', wide: true, autocomplete: 'street-address' },
   { key: 'postal_code', group: 'place', label: 'field.postalCode', type: 'text', inputmode: 'numeric', maxlength: 10, autocomplete: 'postal-code' },
   { key: 'city', group: 'place', label: 'field.city', type: 'text', autocomplete: 'address-level2', tableable: true },
-  { key: 'status', label: 'field.status', type: 'select', options: STATUS_KEYS, optionsPrefix: 'status', noEmpty: true, locked: true, tableable: true, defaultTable: true },
-  { key: 'kind', label: 'field.kind', type: 'text', tableable: true, defaultTable: true },
   { key: 'link', group: 'other', label: 'field.link', type: 'url', wide: true, tableable: true },
   { key: 'tags', group: 'other', label: 'field.tags', type: 'text', wide: true, placeholder: 'field.tagsHint' },
   { key: 'rejection_reason', group: 'notes', label: 'field.rejectionReason', type: 'textarea', wide: true },

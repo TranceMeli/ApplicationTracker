@@ -5,8 +5,8 @@ The tracker has three layers of automated tests. Each layer catches a different 
 | Layer | Tool | Where | Tests | Runs against | Takes |
 |---|---|---|---|---|---|
 | Backend | Django `TestCase` | `backend/application/tests.py`, `test_launcher.py` | 50 | the API with a temporary test database | a few seconds |
-| Frontend logic | Vitest + jsdom | `frontend/tests/` | 64 | single functions, no browser | about 5 seconds |
-| Browser (end to end) | Playwright + Microsoft Edge | `frontend/e2e/` | 53 | the real app with its own backend and database | about 1 minute |
+| Frontend logic | Vitest + jsdom | `frontend/tests/` | 81 | single functions, no browser | about 5 seconds |
+| Browser (end to end) | Playwright + Microsoft Edge | `frontend/e2e/` | 66 | the real app with its own backend and database | about 1 minute |
 
 ## Quick start
 
@@ -86,6 +86,9 @@ These tests call plain functions from `frontend/src/` and compare the result wit
 | `validate.test.js` | The checks of the form fields: company required, links with or without `https://`, mail and phone links, e-mail addresses. |
 | `draft.test.js` | The draft of the quick dialog in the browser storage: save, load, clear, broken data. |
 | `inbox.test.js` | The inbox logic: the kind of document from words in the file name, the company found in the file name (ignoring case, umlauts and legal forms such as GmbH, the longer name and the newer application win), typed text matched to an existing company, the proposed name `Date_Company_Kind.ext` without characters that file systems reject, numbering of equal names, files that are not allowed or too large. |
+| `relative.test.js` | Dates in words: heute, morgen, gestern, in n Tagen, vor n Tagen (also across the change to summer time and for full timestamps, in both languages) and how late an overdue follow-up is. |
+| `views.test.js` | Saved views: comparing filters, the three built-in views, only well-formed stored views are loaded, the same name replaces a view, long names are shortened, unknown filters are dropped. |
+| `trend.test.js` | The sent applications of the last 30 days compared with the 30 days before, including the exact border and applications without a date. |
 | `i18n.test.js` | Placeholders, fallback to the key, switching the language. One test compares German and English in the source and fails when a text exists in only one language. |
 
 ## Browser tests
@@ -100,6 +103,7 @@ Every test starts with an empty database, German, the light theme and the list v
 | `documents.spec.js` | Attaching a file with the chosen type, rejecting a file type that is not allowed, the viewer (PDF, text, Word without preview), switching with the arrow keys, Escape closing first the viewer and then the detail view, renaming with the extension kept and cancelling with Escape, pasting a screenshot with Ctrl+V from any tab, dropping a file on the detail view, copying an image as an image and a PDF as its address, deleting a document. |
 | `usability.spec.js` | The Today panel (due follow-ups, interviews, long waiting, narrowing the list from a card, hiding it for good), the result count with search and status, error messages at the field in the quick dialog and in the full form (also in a folded section), `https://` added to a typed link, the question before unsaved entries are thrown away (Cancel, Escape, backdrop, edit form), the draft of the quick dialog, confirmation of saving and of a status change with undo, the skip link, the announced result count. |
 | `inbox.spec.js` | Files dropped or pasted on the page open the inbox with the application, the kind and the name proposed, the page announces the drop, files are stored under the proposed names, a missing company is asked for at the field and can create a new application (status planned), "all files belong to", opening from the Daten menu and choosing files, not allowed files are shown and skipped, switching the automatic naming off (remembered) and editing a name keeps the extension, closing with waiting files asks first. |
+| `overview.spec.js` | Saved views (counts, narrowing, saving under a name, after a reload, deleting), statistics that open the list, the trend next to the sent number, the table (company first, relative dates, a rejection in grey and an overdue date in amber, not red), bulk actions (result message, skipped ones, undo, select all matches, export of the selection), the list of errors on top of the form with links, the other applications at the same company, and no horizontal scrolling at the width of 200 % zoom. |
 | `stats.spec.js` | The top tile counts only applications that were really sent, the response rate and the days until the answer (from the response date and, as a fallback, from the logged status change), the Sankey diagram uses only sent applications, the type counts including "Vermittler". |
 | `data.spec.js` | CSV export (with the byte order mark Excel needs), the calendar file, the backup zip, a CSV import that skips duplicates, hiding a table column in the field settings. |
 | `views.spec.js` | The board (drag and drop and the status select as the keyboard alternative), the remembered view, dark mode that survives a reload, switching to English, phone width without horizontal scrolling and with the floating add button, opening the detail view from the card view. |

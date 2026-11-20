@@ -15,6 +15,8 @@ const kind = defineModel('kind')
 const group = defineModel('group')
 const due = defineModel('due')
 const waiting = defineModel('waiting')
+const open = defineModel('open')
+const sent = defineModel('sent')
 
 const NONE = '__none__' // the server lists the applications without a type for this value
 const kinds = computed(() => knownKinds(props.stats.by_kind))
@@ -32,6 +34,8 @@ const activeChips = computed(() =>
     favorite.value && { key: 'favorite', text: t('filter.favoritesOnly'), clear: () => (favorite.value = false) },
     due.value && { key: 'due', text: t('filter.dueOnly'), clear: () => (due.value = false) },
     waiting.value && { key: 'waiting', text: t('filter.waitingOnly'), clear: () => (waiting.value = false) },
+    open.value && { key: 'open', text: t('filter.openOnly'), clear: () => (open.value = false) },
+    sent.value && { key: 'sent', text: t('filter.sentOnly'), clear: () => (sent.value = false) },
   ].filter(Boolean),
 )
 
@@ -43,6 +47,8 @@ function reset() {
   kind.value = ''
   due.value = false
   waiting.value = false
+  open.value = false
+  sent.value = false
 }
 
 // The row below the bar is there whenever the list is narrowed down, also by the search or a status.

@@ -18,8 +18,9 @@ const props = defineProps({
   index: { type: Number, default: -1 }, // position in the list that is shown, for the arrows
   count: { type: Number, default: 0 },
   kinds: { type: Array, default: () => [] }, // types in use
+  related: { type: Array, default: () => [] }, // the other applications at the same company
 })
-const emit = defineEmits(['close', 'edit', 'remove', 'changed', 'status', 'kind', 'update', 'prev', 'next', 'duplicate', 'favorite'])
+const emit = defineEmits(['open-related', 'close', 'edit', 'remove', 'changed', 'status', 'kind', 'update', 'prev', 'next', 'duplicate', 'favorite'])
 
 const ADDRESS = ['street', 'postal_code', 'city']
 
@@ -495,6 +496,18 @@ onUnmounted(() => {
             </div>
           </section>
         </div>
+        <section v-if="related.length" class="related">
+          <h4>{{ t('related.title', { company: item.company }) }}</h4>
+          <ul>
+            <li v-for="r in related" :key="r.id">
+              <span class="mono sub">{{ t('table.nr') }} {{ r.number }}</span>
+              <button type="button" class="link" :aria-label="t('related.open', { n: r.number, name: r.position || item.company })" @click="$emit('open-related', r.id)">{{ r.position || '–' }}</button>
+              <span class="badge" :class="r.status">{{ t(`status.${r.status}`) }}</span>
+              <span class="rel">{{ fmt(r.date) }}</span>
+            </li>
+          </ul>
+          <button type="button" class="link" @click="$emit('duplicate', item)">{{ t('related.add') }}</button>
+        </section>
         <p v-if="!shownSections.length" class="sub">{{ t('detail.nothingFilled') }}</p>
         <div v-if="hiddenRows.length" class="not-filled">
           <span class="sub">{{ t('detail.notFilled') }}</span>
