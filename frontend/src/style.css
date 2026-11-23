@@ -769,3 +769,4 @@ button.funnel-row .funnel-label { text-decoration: underline; text-decoration-co
 .flow-table-title { font-size: var(--fs-16); margin: 1.1rem 0 .4rem; }
 .flow-table-wrap { max-width: 44rem; }
 .flow-table thead th { position: static; }
+.sent-table-wrap { max-width: 44rem; }

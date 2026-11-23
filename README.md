@@ -34,7 +34,7 @@ The screenshots show fictitious demo data; companies, people and addresses are m
 - **Four views** (list, cards, board with drag and drop, map) with live search, filters and a result count, sortable columns, favorites and bulk actions. Deleted entries stay in a trash for 7 days and a message offers "Undo".
 - **Saved views:** three built-in views above the filters (open, waiting for an answer, follow-up due) with their counts, and your own: save the current search and filters under a name.
 - **Statistics that lead somewhere:** the numbers show how things develop (sent compared with the 30 days before, the oldest overdue follow-up) and open the list with exactly those applications when you click them.
-- **Sankey diagram with table and export:** the path of the sent applications is also shown as a table (from, to, count, share) and can be saved as an SVG or PNG picture for a document or slide, or as a CSV file.
+- **Sankey diagram with table and export:** the path of the sent applications is also shown as a table (from, to, count, share) and can be saved as an SVG or PNG picture for a document or slide, or as a CSV file, followed by a list of the applications behind it (company, applied on, Stelle or Initiativ).
 - **Quick add:** paste the link of a job posting and the company is read from it. Forms show errors at the field, keep a draft and ask before unsaved entries are thrown away.
 - **Statistics** with the response rate, the days until an answer and a Sankey diagram from sending to the outcome.
 - **Your data stays yours:** CSV, XLSX, ODS and JSON import with a preview, CSV export, a calendar file (.ics) for follow-ups and interviews, and backups of the database and the uploaded files.

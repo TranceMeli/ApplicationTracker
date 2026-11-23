@@ -1,10 +1,11 @@
 <script setup>
 import { computed } from 'vue'
-import { SENT_STATUSES, STATUS_KEYS, daysBetween, today } from '../constants'
+import { SENT_STATUSES, STATUS_KEYS, daysBetween, fmt, today } from '../constants'
 import { comboLabel, kindIndex, knownKinds } from '../kind'
 import { t } from '../i18n'
 import { sentTrend } from '../trend'
-import { download, downloadFlowCsv } from '../exporter'
+import { download, downloadFlowCsv, downloadSentCsv } from '../exporter'
+import { sentRows } from '../sentList'
 import { flowRows } from '../sankeyLayout'
 import { buildSankeySvg, svgToPngBlob } from '../sankeyExport'
 import { showToast } from '../toast'
@@ -111,6 +112,7 @@ const combos = computed(() => {
 })
 
 const flowTable = computed(() => flowRows(flow.value.columns, flow.value.links))
+const sentTable = computed(() => sentRows(sent.value))
 
 // The diagram as a picture (SVG, or PNG at double size) and the table as a CSV file, named after the day.
 async function exportFlow(kind) {
@@ -225,6 +227,31 @@ const short = (isoDate) => isoDate.slice(8, 10) + '.' + isoDate.slice(5, 7) + '.
         </table>
       </div>
       <p class="sub">{{ t('stats.flowShareHint') }}</p>
+
+      <div class="flow-head">
+        <h3 class="flow-table-title">{{ t('stats.listTitle', { n: sentTable.length }) }}</h3>
+        <div class="export-row">
+          <button type="button" :title="t('stats.listExportCsv')" @click="downloadSentCsv(sentTable)">CSV</button>
+        </div>
+      </div>
+      <div class="table-scroll sent-table-wrap">
+        <table class="flow-table sent-table">
+          <thead>
+            <tr>
+              <th>{{ t('field.company') }}</th>
+              <th>{{ t('stats.listDate') }}</th>
+              <th>{{ t('field.kind') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="r in sentTable" :key="r.id">
+              <td>{{ r.company }}</td>
+              <td>{{ fmt(r.date) }}</td>
+              <td>{{ r.kind || '–' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2>{{ t('stats.funnel') }}</h2>
       <div class="funnel">

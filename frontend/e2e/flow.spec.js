@@ -14,7 +14,7 @@ async function prepare(page) {
 test.describe('sankey diagram: table and export', () => {
   test('the flows are also shown as a table, with count and share', async ({ page }) => {
     await prepare(page)
-    const table = page.locator('table.flow-table')
+    const table = page.locator('table.flow-table:not(.sent-table)')
     await expect(table.locator('thead th')).toHaveText(['Von', 'Nach', 'Anzahl', 'Anteil'])
     const cell = (text) => page.locator('td', { hasText: new RegExp(`^${text}$`) })
     const row = (from, to) => table.locator('tbody tr').filter({ has: cell(from) }).filter({ has: cell(to) })
@@ -52,7 +52,7 @@ test.describe('sankey diagram: table and export', () => {
   test('the table can be saved as a CSV file that Excel reads with umlauts', async ({ page }) => {
     await prepare(page)
     const download = page.waitForEvent('download')
-    await page.getByRole('button', { name: 'CSV', exact: true }).click()
+    await page.getByRole('group', { name: 'Exportieren' }).getByRole('button', { name: 'CSV' }).click()
     const file = await download
     expect(file.suggestedFilename()).toBe(`weg-der-bewerbungen-${isoDay()}.csv`)
     const text = readFileSync(await file.path(), 'utf8')
@@ -67,9 +67,44 @@ test.describe('sankey diagram: table and export', () => {
     await page.evaluate(() => localStorage.setItem('locale', 'en'))
     await page.reload()
     await page.getByRole('button', { name: 'Statistics' }).click()
-    await expect(page.locator('table.flow-table thead th')).toHaveText(['From', 'To', 'Count', 'Share'])
+    await expect(page.locator('table.flow-table:not(.sent-table) thead th')).toHaveText(['From', 'To', 'Count', 'Share'])
     const download = page.waitForEvent('download')
-    await page.getByRole('button', { name: 'CSV', exact: true }).click()
+    await page.getByRole('group', { name: 'Export' }).getByRole('button', { name: 'CSV' }).click()
     expect((await download).suggestedFilename()).toBe(`application-flow-${isoDay()}.csv`)
+  })
+})
+
+test.describe('list of the applications behind the diagram', () => {
+  test('shows company, the day it was sent and Stelle or Initiativ, newest first', async ({ page }) => {
+    await api.create({ company: 'Alte Stelle GmbH', status: 'applied', date: isoDay(-30), kind: 'posting' })
+    await api.create({ company: 'Neue Initiative AG', status: 'interview', date: isoDay(-2), kind: 'initiative' })
+    await api.create({ company: 'Noch geplant', status: 'planned', date: isoDay(-1), kind: 'posting' }) // not sent: not part of it
+    await api.create({ company: 'Ohne Art', status: 'rejected', date: isoDay(-10) })
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Statistik' }).click()
+
+    await expect(page.getByRole('heading', { name: 'Bewerbungen im Diagramm (3)' })).toBeVisible()
+    const table = page.locator('table.sent-table')
+    await expect(table.locator('thead th')).toHaveText(['Unternehmen', 'Beworben am', 'Art'])
+    const lines = await table.locator('tbody tr').allInnerTexts()
+    expect(lines.map((l) => l.split('\t').filter(Boolean))).toEqual([
+      ['Neue Initiative AG', expect.stringMatching(/^\d+\.\d+\.\d{4}$/), 'Initiativ'],
+      ['Ohne Art', expect.stringMatching(/^\d+\.\d+\.\d{4}$/), '–'],
+      ['Alte Stelle GmbH', expect.stringMatching(/^\d+\.\d+\.\d{4}$/), 'Stelle'],
+    ])
+    await expect(table).not.toContainText('Noch geplant')
+  })
+
+  test('can be saved as a CSV file with the dates in a form Excel can sort', async ({ page }) => {
+    await api.create({ company: 'Müller GmbH', status: 'applied', date: '2026-11-05', kind: 'posting' })
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Statistik' }).click()
+    const download = page.waitForEvent('download')
+    await page.locator('.sent-table-wrap').locator('xpath=preceding-sibling::div[1]').getByRole('button', { name: 'CSV' }).click()
+    const file = await download
+    expect(file.suggestedFilename()).toBe(`bewerbungen-im-diagramm-${isoDay()}.csv`)
+    const text = readFileSync(await file.path(), 'utf8')
+    expect(text.charCodeAt(0)).toBe(0xfeff)
+    expect(text.slice(1).trim().split('\r\n')).toEqual(['Unternehmen;Beworben am;Art', 'Müller GmbH;2026-11-05;Stelle'])
   })
 })

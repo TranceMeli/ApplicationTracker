@@ -49,3 +49,4 @@ The complete list of what the tracker can do. The short version is in the [READM
 - A list of all errors on top of the full form, each leading to its field; the other applications at the same company in the detail view
 - File names and numbers are set in a monospace font, numbers are right-aligned
 - The Sankey diagram is also shown as a table (from, to, count, share of the step it leaves) and can be exported: as an SVG file (vector graphic), as a PNG image at double size, or the table as a CSV file; the pictures always use the light colours on a white background, so they fit into a document or a slide in either theme
+- Below the Sankey diagram a list names the applications that are in it, one line each: company, the day it was sent and the type (Stelle, Initiativ, Vermittler or your own), newest first; it can be saved as a CSV file with the date in ISO form, so Excel can sort it
