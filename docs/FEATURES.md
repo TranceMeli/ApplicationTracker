@@ -48,3 +48,4 @@ The complete list of what the tracker can do. The short version is in the [READM
 - Bulk actions say how many applications were really changed and how many already had the value, can be undone, select all matches of a narrowed list and export just the selection as CSV
 - A list of all errors on top of the full form, each leading to its field; the other applications at the same company in the detail view
 - File names and numbers are set in a monospace font, numbers are right-aligned
+- The Sankey diagram is also shown as a table (from, to, count, share of the step it leaves) and can be exported: as an SVG file (vector graphic), as a PNG image at double size, or the table as a CSV file; the pictures always use the light colours on a white background, so they fit into a document or a slide in either theme

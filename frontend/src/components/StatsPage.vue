@@ -4,6 +4,10 @@ import { SENT_STATUSES, STATUS_KEYS, daysBetween, today } from '../constants'
 import { comboLabel, kindIndex, knownKinds } from '../kind'
 import { t } from '../i18n'
 import { sentTrend } from '../trend'
+import { download, downloadFlowCsv } from '../exporter'
+import { flowRows } from '../sankeyLayout'
+import { buildSankeySvg, svgToPngBlob } from '../sankeyExport'
+import { showToast } from '../toast'
 import SankeyChart from './SankeyChart.vue'
 
 const props = defineProps({ items: Array, due: Array })
@@ -106,6 +110,21 @@ const combos = computed(() => {
   return list.map((c) => ({ ...c, label: comboLabel(c.status, c.kind), color: `var(--kt${kindIndex(c.kind)})`, width: Math.round((c.n / max) * 100) }))
 })
 
+const flowTable = computed(() => flowRows(flow.value.columns, flow.value.links))
+
+// The diagram as a picture (SVG, or PNG at double size) and the table as a CSV file, named after the day.
+async function exportFlow(kind) {
+  const name = `${t('stats.flowFile')}-${today()}`
+  try {
+    if (kind === 'csv') return downloadFlowCsv(flowTable.value)
+    const picture = buildSankeySvg(flow.value.columns, flow.value.links, t('stats.flow'))
+    if (kind === 'svg') return download(`${name}.svg`, new Blob([picture.svg], { type: 'image/svg+xml;charset=utf-8' }))
+    download(`${name}.png`, await svgToPngBlob(picture))
+  } catch {
+    showToast(t('stats.exportFailed'), { ms: 4000 })
+  }
+}
+
 // The path of the applications that were sent (planned and unsure ones are not part of it): answered or not, then the outcome.
 const flow = computed(() => {
   const sentN = sent.value.length
@@ -173,8 +192,39 @@ const short = (isoDate) => isoDate.slice(8, 10) + '.' + isoDate.slice(5, 7) + '.
         </div>
       </div>
 
-      <h2>{{ t('stats.flow') }}</h2>
+      <div class="flow-head">
+        <h2>{{ t('stats.flow') }}</h2>
+        <div class="export-row" role="group" :aria-label="t('stats.flowExport')">
+          <span>{{ t('stats.flowExport') }}</span>
+          <button type="button" :title="t('stats.flowExportSvg')" @click="exportFlow('svg')">SVG</button>
+          <button type="button" :title="t('stats.flowExportPng')" @click="exportFlow('png')">PNG</button>
+          <button type="button" :title="t('stats.flowExportCsv')" @click="exportFlow('csv')">CSV</button>
+        </div>
+      </div>
       <SankeyChart :columns="flow.columns" :links="flow.links" :label="t('stats.flow')" />
+
+      <h3 class="flow-table-title">{{ t('stats.flowTable') }}</h3>
+      <div class="table-scroll flow-table-wrap">
+        <table class="flow-table">
+          <thead>
+            <tr>
+              <th>{{ t('stats.flowFrom') }}</th>
+              <th>{{ t('stats.flowTo') }}</th>
+              <th class="num">{{ t('stats.flowCount') }}</th>
+              <th class="num">{{ t('stats.flowShare') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="r in flowTable" :key="`${r.from}-${r.to}`">
+              <td>{{ r.from }}</td>
+              <td>{{ r.to }}</td>
+              <td class="num">{{ r.value }}</td>
+              <td class="num">{{ r.share }} %</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub">{{ t('stats.flowShareHint') }}</p>
 
       <h2>{{ t('stats.funnel') }}</h2>
       <div class="funnel">

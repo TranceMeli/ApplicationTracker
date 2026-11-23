@@ -762,3 +762,10 @@ button.funnel-row .funnel-label { text-decoration: underline; text-decoration-co
 .related li:first-child { border-top: 0; }
 .related button.link { font-weight: 600; }
 .view-count { margin-left: .4rem; font-variant-numeric: tabular-nums; }
+/* ---- sankey: export and table ---- */
+.flow-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem 1rem; }
+.flow-head h2 { margin-bottom: .4rem; }
+.export-row { display: flex; gap: .4rem; align-items: center; color: var(--mid); font-size: var(--fs-14); margin-bottom: .4rem; }
+.flow-table-title { font-size: var(--fs-16); margin: 1.1rem 0 .4rem; }
+.flow-table-wrap { max-width: 44rem; }
+.flow-table thead th { position: static; }

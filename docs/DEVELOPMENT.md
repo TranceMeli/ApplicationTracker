@@ -92,6 +92,8 @@ application-tracker/
         ├── fields.js           Field catalog and visibility settings
         ├── icons.js            Line icons for the statuses and a few actions
         ├── exporter.js         CSV export and import template download
+        ├── sankeyLayout.js     Geometry and table rows of the Sankey diagram
+        ├── sankeyExport.js     SVG and PNG export of the Sankey diagram
         ├── i18n.js             German and English texts
         ├── inbox.js            Company, kind and name proposed for dropped files
         ├── today.js            What the Today panel lists

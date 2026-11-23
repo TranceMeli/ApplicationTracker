@@ -5,8 +5,8 @@ The tracker has three layers of automated tests. Each layer catches a different 
 | Layer | Tool | Where | Tests | Runs against | Takes |
 |---|---|---|---|---|---|
 | Backend | Django `TestCase` | `backend/application/tests.py`, `test_launcher.py` | 50 | the API with a temporary test database | a few seconds |
-| Frontend logic | Vitest + jsdom | `frontend/tests/` | 81 | single functions, no browser | about 5 seconds |
-| Browser (end to end) | Playwright + Microsoft Edge | `frontend/e2e/` | 66 | the real app with its own backend and database | about 1 minute |
+| Frontend logic | Vitest + jsdom | `frontend/tests/` | 90 | single functions, no browser | about 5 seconds |
+| Browser (end to end) | Playwright + Microsoft Edge | `frontend/e2e/` | 71 | the real app with its own backend and database | about 1 minute |
 
 ## Quick start
 
@@ -89,6 +89,7 @@ These tests call plain functions from `frontend/src/` and compare the result wit
 | `relative.test.js` | Dates in words: heute, morgen, gestern, in n Tagen, vor n Tagen (also across the change to summer time and for full timestamps, in both languages) and how late an overdue follow-up is. |
 | `views.test.js` | Saved views: comparing filters, the three built-in views, only well-formed stored views are loaded, the same name replaces a view, long names are shortened, unknown filters are dropped. |
 | `trend.test.js` | The sent applications of the last 30 days compared with the 30 days before, including the exact border and applications without a date. |
+| `sankey.test.js` | The geometry of the Sankey diagram (only nodes and ribbons with applications, everything inside the picture, ribbon width equals node height), the table of flows with count and share, the CSV of the table in both languages, and the SVG export: self contained with the light colours, names, counts, title and a white background, special characters escaped. |
 | `i18n.test.js` | Placeholders, fallback to the key, switching the language. One test compares German and English in the source and fails when a text exists in only one language. |
 
 ## Browser tests
@@ -104,6 +105,7 @@ Every test starts with an empty database, German, the light theme and the list v
 | `usability.spec.js` | The Today panel (due follow-ups, interviews, long waiting, narrowing the list from a card, hiding it for good), the result count with search and status, error messages at the field in the quick dialog and in the full form (also in a folded section), `https://` added to a typed link, the question before unsaved entries are thrown away (Cancel, Escape, backdrop, edit form), the draft of the quick dialog, confirmation of saving and of a status change with undo, the skip link, the announced result count. |
 | `inbox.spec.js` | Files dropped or pasted on the page open the inbox with the application, the kind and the name proposed, the page announces the drop, files are stored under the proposed names, a missing company is asked for at the field and can create a new application (status planned), "all files belong to", opening from the Daten menu and choosing files, not allowed files are shown and skipped, switching the automatic naming off (remembered) and editing a name keeps the extension, closing with waiting files asks first. |
 | `overview.spec.js` | Saved views (counts, narrowing, saving under a name, after a reload, deleting), statistics that open the list, the trend next to the sent number, the table (company first, relative dates, a rejection in grey and an overdue date in amber, not red), bulk actions (result message, skipped ones, undo, select all matches, export of the selection), the list of errors on top of the form with links, the other applications at the same company, and no horizontal scrolling at the width of 200 % zoom. |
+| `flow.spec.js` | The Sankey diagram as a table with count and share, the export as an SVG file without any dependence on the page, as a PNG image (signature and width at double size) and as a CSV file with the byte order mark, and the English texts and file name. |
 | `stats.spec.js` | The top tile counts only applications that were really sent, the response rate and the days until the answer (from the response date and, as a fallback, from the logged status change), the Sankey diagram uses only sent applications, the type counts including "Vermittler". |
 | `data.spec.js` | CSV export (with the byte order mark Excel needs), the calendar file, the backup zip, a CSV import that skips duplicates, hiding a table column in the field settings. |
 | `views.spec.js` | The board (drag and drop and the status select as the keyboard alternative), the remembered view, dark mode that survives a reload, switching to English, phone width without horizontal scrolling and with the floating add button, opening the detail view from the card view. |

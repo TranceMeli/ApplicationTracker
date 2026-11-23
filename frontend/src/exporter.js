@@ -29,7 +29,7 @@ export function buildCsv(items = [], fields = FORM_FIELDS) {
   return [header, ...rows].map((row) => row.map(quote).join(';')).join('\r\n') + '\r\n'
 }
 
-function download(filename, blob) {
+export function download(filename, blob) {
   const link = document.createElement('a')
   link.href = URL.createObjectURL(blob)
   link.download = filename
@@ -57,3 +57,11 @@ export function downloadCalendar(items) {
 export const downloadTemplate = () =>
   downloadCsv('applications-template.csv', buildCsv([], visibleFormFields.value))
 export const downloadApplications = (items) => downloadCsv(`applications-${today()}.csv`, buildCsv(items))
+
+// The flows of the Sankey diagram as a table: from, to, how many, and the share of the step they leave.
+export function buildFlowCsv(rows) {
+  const header = [t('stats.flowFrom'), t('stats.flowTo'), t('stats.flowCount'), t('stats.flowShare')]
+  return [header, ...rows.map((r) => [r.from, r.to, r.value, r.share])].map((row) => row.map(quote).join(';')).join('\r\n') + '\r\n'
+}
+
+export const downloadFlowCsv = (rows) => downloadCsv(`${t('stats.flowFile')}-${today()}.csv`, buildFlowCsv(rows))
