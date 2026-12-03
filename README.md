@@ -11,16 +11,20 @@ A web app for people who apply for jobs: it keeps every application from the fir
 The project is under active development, so features and the data model may still change. The app has no login and is meant for local use (see [Security](docs/API.md#notes)).
 
 <p align="center">
-  <img src="frontend/src/assets/screenshot/preview-list.jpg" alt="List view with filters, status icons and type" width="48%">
-  <img src="frontend/src/assets/screenshot/preview-detail.jpg" alt="Detail view with status bar, tabs and sections" width="48%">
+  <img src="frontend/src/assets/screenshot/preview-list.jpg" alt="Applications as a list, with the sidebar, the Today panel, filters and status icons" width="48%">
+  <img src="frontend/src/assets/screenshot/preview-detail.jpg" alt="Detail panel docked beside the list, with priority, status bar and tabs" width="48%">
 </p>
 <p align="center">
   <img src="frontend/src/assets/screenshot/preview-board.jpg" alt="Board with one column per status" width="48%">
   <img src="frontend/src/assets/screenshot/preview-stats.jpg" alt="Statistics with response rate and timeline" width="48%">
 </p>
 <p align="center">
+  <img src="frontend/src/assets/screenshot/preview-overview.jpg" alt="Overview with the Today panel, the number of applications per status and the next dates" width="48%">
+  <img src="frontend/src/assets/screenshot/preview-calendar.jpg" alt="Calendar with interviews, follow-ups and tasks, and what is overdue" width="48%">
+</p>
+<p align="center">
   <img src="frontend/src/assets/screenshot/preview-dark.jpg" alt="Dark theme with the filter menu open" width="62%">
-  <img src="frontend/src/assets/screenshot/preview-mobile.jpg" alt="Detail view on a phone" width="21%">
+  <img src="frontend/src/assets/screenshot/preview-mobile.jpg" alt="The list as cards on a phone, with the bar at the bottom" width="21%">
 </p>
 
 The screenshots show fictitious demo data; companies, people and addresses are made up.

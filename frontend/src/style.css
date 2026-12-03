@@ -889,6 +889,7 @@ tr.withdrawn td:first-child { box-shadow: inset 4px 0 0 var(--withdrawn); }
 @media (min-width: 1500px) {
   .overlay.docked { inset: 0 0 0 auto; width: 36rem; padding: 0; background: transparent; display: block; pointer-events: none; overflow: visible; z-index: 1050; }
   .overlay.docked .dialog.detail { pointer-events: auto; width: 100%; height: 100vh; max-height: none; overflow-y: auto; border: 0; border-left: 1px solid var(--line); box-shadow: -6px 0 18px rgba(0, 0, 0, .18); }
+  .overlay.docked .cards { grid-template-columns: minmax(0, 1fr); }
   main.has-panel { margin-left: 0; margin-right: 36rem; max-width: none; }
 }
 
