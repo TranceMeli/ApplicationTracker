@@ -1,5 +1,5 @@
 import { computed, reactive, watch } from 'vue'
-import { STATUS_KEYS } from './constants'
+import { PRIORITY_KEYS, STATUS_KEYS } from './constants'
 
 export const CHANNEL_KEYS = ['email', 'portal', 'post', 'phone', 'personal']
 export const WORK_MODE_KEYS = ['onsite', 'hybrid', 'remote']
@@ -28,6 +28,7 @@ export const FIELDS = [
   { key: 'street', group: 'place', label: 'field.street', type: 'text', wide: true, autocomplete: 'street-address' },
   { key: 'postal_code', group: 'place', label: 'field.postalCode', type: 'text', inputmode: 'numeric', maxlength: 10, autocomplete: 'postal-code' },
   { key: 'city', group: 'place', label: 'field.city', type: 'text', autocomplete: 'address-level2', tableable: true },
+  { key: 'priority', group: 'other', label: 'field.priority', type: 'select', options: PRIORITY_KEYS, optionsPrefix: 'priority', tableable: true },
   { key: 'link', group: 'other', label: 'field.link', type: 'url', wide: true, tableable: true },
   { key: 'tags', group: 'other', label: 'field.tags', type: 'text', wide: true, placeholder: 'field.tagsHint' },
   { key: 'rejection_reason', group: 'notes', label: 'field.rejectionReason', type: 'textarea', wide: true },

@@ -19,6 +19,12 @@ class Application(models.Model):
         INTERVIEW = "interview", "Gespräch"
         REJECTED = "rejected", "Absage"
         OFFER = "offer", "Zusage"
+        WITHDRAWN = "withdrawn", "Zurückgezogen"  # the applicant took the application back
+
+    class Priority(models.TextChoices):
+        LOW = "low", "Niedrig"
+        MEDIUM = "medium", "Mittel"
+        HIGH = "high", "Hoch"
 
     class Channel(models.TextChoices):
         EMAIL = "email", "E-Mail"
@@ -36,6 +42,8 @@ class Application(models.Model):
     date = models.DateField(null=True, blank=True)
     company = models.CharField(max_length=200)
     position = models.CharField(max_length=200, blank=True)
+    # The posting was taken down or the job is filled. Independent of the status: it was still applied for.
+    position_closed = models.BooleanField(default=False)
     street = models.CharField(max_length=200, blank=True)
     postal_code = models.CharField(max_length=10, blank=True)
     city = models.CharField(max_length=100, blank=True)
@@ -47,6 +55,8 @@ class Application(models.Model):
     follow_up = models.DateField(null=True, blank=True)
     notes = models.TextField(blank=True)
     is_favorite = models.BooleanField(default=False)
+    # How much the application matters to the user. Empty until chosen.
+    priority = models.CharField(max_length=10, choices=Priority.choices, blank=True)
     # Empty until chosen. "posting" (Stelle), "initiative" (Initiativ) and "agency" (Vermittler) are the built-in values with a translated
     # name; any other text that is stored (for example from an import) is shown as it is.
     kind = models.CharField(max_length=40, blank=True, default="")
@@ -132,6 +142,22 @@ def delete_attachment_file(sender, instance, **kwargs):
     # so no file is left behind on disk.
     if instance.file:
         instance.file.delete(save=False)
+
+
+class Task(models.Model):
+    """One item of the checklist of an application (adapt the CV, write the cover letter, follow up ...)."""
+
+    application = models.ForeignKey(Application, related_name="tasks", on_delete=models.CASCADE)
+    text = models.CharField(max_length=200)
+    done = models.BooleanField(default=False)
+    due_date = models.DateField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["id"]  # in the order they were added, ticking one does not move it
+
+    def __str__(self):
+        return f"{self.application_id} {self.text[:30]}"
 
 
 class ApplicationEvent(models.Model):

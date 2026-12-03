@@ -1,6 +1,7 @@
 const BASE = '/api/applications/'
 const FILES = '/api/attachments/'
 const EVENTS = '/api/events/'
+const TASKS = '/api/tasks/'
 
 async function request(url, options = {}) {
   const res = await fetch(url, {
@@ -35,6 +36,10 @@ export const api = {
     }),
   addNote: (application, text, date) =>
     request(EVENTS, { method: 'POST', body: JSON.stringify({ application, text, date }) }),
+  addTask: (application, text, due_date) =>
+    request(TASKS, { method: 'POST', body: JSON.stringify({ application, text, ...(due_date ? { due_date } : {}) }) }),
+  updateTask: (id, data) => request(`${TASKS}${id}/`, { method: 'PATCH', body: JSON.stringify(data) }),
+  removeTask: (id) => request(`${TASKS}${id}/`, { method: 'DELETE' }),
   removeEvent: (id) => request(`${EVENTS}${id}/`, { method: 'DELETE' }),
   create: (data) => request(BASE, { method: 'POST', body: JSON.stringify(data) }),
   update: (id, data) => request(`${BASE}${id}/`, { method: 'PATCH', body: JSON.stringify(data) }),

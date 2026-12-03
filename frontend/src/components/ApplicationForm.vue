@@ -19,8 +19,8 @@ const props = defineProps({
 }) // item {} = new application
 const emit = defineEmits(['save', 'close'])
 
-const KEYS = [...FORM_FIELDS.map((f) => f.key), 'is_favorite']
-const defaults = { date: today(), status: 'applied', is_favorite: false }
+const KEYS = [...FORM_FIELDS.map((f) => f.key), 'is_favorite', 'position_closed']
+const defaults = { date: today(), status: 'applied', is_favorite: false, position_closed: false }
 
 // Hidden fields stay in the form object, so their saved data is sent back unchanged.
 // Only editable fields are copied, not id, attachments or the looked-up coordinates.
@@ -123,6 +123,7 @@ function discard() {
       </details>
 
       <label class="wide check"><input v-model="form.is_favorite" type="checkbox" /> {{ t('field.favoriteMark') }}</label>
+      <label class="wide check"><input v-model="form.position_closed" type="checkbox" /> {{ t('field.positionClosed') }}</label>
       <p v-if="error" class="error wide">{{ error }}</p>
       <div class="buttons" @mousedown.prevent>
         <button type="button" @click="request">{{ t('btn.cancel') }}</button>

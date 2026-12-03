@@ -106,7 +106,7 @@ const arrow = (key) => (sort.value.key === key ? (sort.value.dir === 'asc' ? ' â
 
 <template>
   <div class="table-scroll">
-    <table>
+    <table class="app-table">
       <thead>
         <tr>
           <th class="sel">
@@ -151,6 +151,8 @@ const arrow = (key) => (sort.value.key === key ? (sort.value.dir === 'asc' ? ' â
             <td
               v-for="f in visibleTableFields"
               :key="f.key"
+              :data-key="f.key"
+              :data-label="t(f.label)"
               :class="{ overdue: f.key === 'follow_up' && overdue(r.item), clip: f.type === 'textarea', num: f.key === 'id' }"
             >
               <span v-if="f.key === 'id'" class="mono">{{ numbers.get(r.item.id) }}</span>
@@ -183,6 +185,9 @@ const arrow = (key) => (sort.value.key === key ? (sort.value.dir === 'asc' ? ' â
               <template v-else-if="f.key === 'kind'">
                 <KindBadge v-if="r.item.kind" :item="r.item" />
                 <template v-else>â€“</template>
+              </template>
+              <template v-else-if="f.key === 'position'">
+                {{ r.item.position || 'â€“' }}<span v-if="r.item.position_closed" class="closed-badge">{{ t('position.closedShort') }}</span>
               </template>
               <a v-else-if="f.type === 'email' && r.item.email" :href="`mailto:${r.item.email}`" @click.stop>{{ r.item.email }}</a>
               <a v-else-if="f.type === 'url' && r.item[f.key]" :href="r.item[f.key]" target="_blank" rel="noopener" @click.stop>â†—</a>

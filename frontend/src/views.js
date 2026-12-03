@@ -4,7 +4,7 @@ const KEY = 'tracker.views'
 const MAX_NAME = 40
 
 // Every filter the list knows. A view stores only the ones it sets.
-export const EMPTY = { search: '', status: '', favorite: false, tag: '', kind: '', due: false, waiting: false, open: false, sent: false }
+export const EMPTY = { search: '', status: '', favorite: false, tag: '', kind: '', due: false, waiting: false, open: false, sent: false, hideClosed: false, priority: '' }
 
 export const BUILTIN = [
   { id: 'all', nameKey: 'views.all', filters: {} },

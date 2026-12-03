@@ -5,7 +5,7 @@ test.describe('views and appearance', () => {
     await api.create({ company: 'Boardfirma', status: 'planned' })
     await page.goto('/')
     await page.getByRole('button', { name: 'Board', exact: true }).click()
-    await expect(page.locator('.board-col')).toHaveCount(6)
+    await expect(page.locator('.board-col')).toHaveCount(7)
 
     const card = page.locator('.board-col').nth(0).locator('.board-card', { hasText: 'Boardfirma' })
     // grab the card by its title: the middle of the card is the status select, which cannot start a drag

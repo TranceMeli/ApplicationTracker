@@ -2,7 +2,7 @@ import os
 
 from rest_framework import serializers
 
-from .models import Application, ApplicationEvent, Attachment
+from .models import Application, ApplicationEvent, Attachment, Task
 
 ALLOWED_EXTENSIONS = {".pdf", ".doc", ".docx", ".odt", ".txt", ".png", ".jpg", ".jpeg"}
 MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
@@ -48,6 +48,17 @@ class AttachmentSerializer(serializers.ModelSerializer):
         return super().create(validated_data)
 
 
+class TaskSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Task
+        fields = ["id", "application", "text", "done", "due_date"]
+
+    def validate_text(self, value):
+        if not value.strip():
+            raise serializers.ValidationError("text_required")
+        return value.strip()
+
+
 class EventSerializer(serializers.ModelSerializer):
     class Meta:
         model = ApplicationEvent
@@ -89,6 +100,7 @@ def clean_tags(value):
 class ApplicationSerializer(serializers.ModelSerializer):
     attachments = AttachmentSerializer(many=True, read_only=True)
     events = EventSerializer(many=True, read_only=True)
+    tasks = TaskSerializer(many=True, read_only=True)
 
     class Meta:
         model = Application

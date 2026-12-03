@@ -45,6 +45,7 @@ FIELD_ALIASES = {
     "favorite": ["favorite", "favorit", "favoriten", "stern"],
     "tags": ["tags", "tag", "schlagwörter", "schlagwoerter", "schlagworte", "labels"],
     "kind": ["type", "application type", "kind", "art", "typ"],
+    "priority": ["priority", "priorität", "prioritaet", "prio"],
 }
 ALIAS_LOOKUP = {alias: key for key, aliases in FIELD_ALIASES.items() for alias in aliases}
 COMPANY_ALIASES = set(FIELD_ALIASES["company"])
@@ -60,6 +61,7 @@ STATUS_LABELS = {
     "interview": "interview", "gespräch": "interview", "gespraech": "interview",
     "rejected": "rejected", "absage": "rejected",
     "offer": "offer", "zusage": "offer",
+    "withdrawn": "withdrawn", "zurückgezogen": "withdrawn", "zurueckgezogen": "withdrawn",
 }
 CHANNEL_LABELS = {
     "email": "email", "e-mail": "email",
@@ -67,6 +69,11 @@ CHANNEL_LABELS = {
     "post": "post", "mail": "post", "brief": "post",
     "phone": "phone", "telefon": "phone",
     "personal": "personal", "persönlich": "personal", "persoenlich": "personal", "in person": "personal",
+}
+PRIORITY_LABELS = {
+    "low": "low", "niedrig": "low",
+    "medium": "medium", "mittel": "medium",
+    "high": "high", "hoch": "high",
 }
 WORK_MODE_LABELS = {
     "onsite": "onsite", "on-site": "onsite", "vor ort": "onsite", "präsenz": "onsite",
@@ -408,7 +415,7 @@ def run_import(upload, dry_run=False, default_status="planned", update_existing=
             values = {key: value for key, value in data.items() if value}
             values.pop("company")  # same company by definition, keep the spelling that is stored
             values.update({key: value for key, value in dates.items() if value is not None})
-            for key, labels in (("status", STATUS_LABELS), ("channel", CHANNEL_LABELS), ("work_mode", WORK_MODE_LABELS)):
+            for key, labels in (("status", STATUS_LABELS), ("channel", CHANNEL_LABELS), ("work_mode", WORK_MODE_LABELS), ("priority", PRIORITY_LABELS)):
                 label = labels.get(as_text(get(row, columns, key)).lower())
                 if label:
                     values[key] = label
@@ -434,6 +441,7 @@ def run_import(upload, dry_run=False, default_status="planned", update_existing=
             status=STATUS_LABELS.get(as_text(get(row, columns, "status")).lower(), default_status),
             channel=CHANNEL_LABELS.get(as_text(get(row, columns, "channel")).lower(), ""),
             work_mode=WORK_MODE_LABELS.get(as_text(get(row, columns, "work_mode")).lower(), ""),
+            priority=PRIORITY_LABELS.get(as_text(get(row, columns, "priority")).lower(), ""),
             is_favorite=as_text(get(row, columns, "favorite")).lower() in FAVORITE_VALUES,
             kind=row_kind(row, columns) or "",
         ))

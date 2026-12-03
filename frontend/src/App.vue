@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted, defineAsyncComponent } from 'vue'
 import { api } from './api'
-import { SENT_STATUSES, today } from './constants'
+import { CLOSED_STATUSES, SENT_STATUSES, today } from './constants'
 import { t } from './i18n'
 import { askConfirm, confirmState } from './confirm'
 import { downloadApplications, downloadCalendar } from './exporter'
@@ -24,6 +24,9 @@ import CompanyCards from './components/CompanyCards.vue'
 import GeoBar from './components/GeoBar.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
 import StatsPage from './components/StatsPage.vue'
+import CalendarPage from './components/CalendarPage.vue'
+import OverviewPage from './components/OverviewPage.vue'
+import DocumentsPage from './components/DocumentsPage.vue'
 import BulkBar from './components/BulkBar.vue'
 import ToastBar from './components/ToastBar.vue'
 import MenuButton from './components/MenuButton.vue'
@@ -57,6 +60,8 @@ const dueOnly = ref(false)
 const waitingOnly = ref(false)
 const openOnly = ref(false)
 const sentOnly = ref(false)
+const hideClosed = ref(false)
+const priorityFilter = ref('')
 const savedViews = ref(loadViews())
 const everything = ref([]) // every application, also while the list is narrowed down (for the counts of the views)
 const selected = ref([])
@@ -71,7 +76,7 @@ const showImport = ref(false)
 const inboxFiles = ref(null) // null = closed, otherwise the files that came with the drop or paste
 const fileDrag = ref(false) // files are dragged over the page
 const quickAdd = ref(false) // the small dialog for a new application
-const page = ref('applications') // 'applications' or 'stats'
+const page = ref('applications') // one of the ids in NAV
 const allItems = ref([]) // for the statistics, regardless of the filters
 const view = ref(loadView()) // 'list', 'cards', 'board' or 'map'
 const year = new Date().getFullYear()
@@ -80,10 +85,10 @@ const total = computed(() => stats.value.total ?? 0)
 const kindKeys = computed(() => knownKinds(stats.value.by_kind).map((k) => k.key))
 const due = computed(() => stats.value.due ?? [])
 const detail = computed(
-  () => items.value.find((i) => i.id === detailId.value) || (pinned.value?.id === detailId.value ? pinned.value : null),
+  () => items.value.find((i) => i.id === detailId.value) || everything.value.find((i) => i.id === detailId.value) || (pinned.value?.id === detailId.value ? pinned.value : null),
 )
 const error = computed(() => (backendDown.value ? t('app.backendDown') : errorText.value))
-const hasFilters = computed(() => !!(search.value || statusFilter.value || favoriteOnly.value || tagFilter.value || kindFilter.value || dueOnly.value || waitingOnly.value || openOnly.value || sentOnly.value))
+const hasFilters = computed(() => !!(search.value || statusFilter.value || favoriteOnly.value || tagFilter.value || kindFilter.value || dueOnly.value || waitingOnly.value || openOnly.value || sentOnly.value || hideClosed.value || priorityFilter.value))
 
 // Oldest first, so the numbers run 1, 2, 3 ... in the order the entries were created.
 const sortedItems = computed(() => [...items.value].sort((a, b) => a.id - b.id))
@@ -100,8 +105,10 @@ const visibleItems = computed(() => {
     list = list.filter((i) => ids.has(i.id))
   }
   if (waitingOnly.value) list = list.filter((i) => waitingIds.value.has(i.id))
-  if (openOnly.value) list = list.filter((i) => !['rejected', 'offer'].includes(i.status))
+  if (openOnly.value) list = list.filter((i) => !CLOSED_STATUSES.includes(i.status))
   if (sentOnly.value) list = list.filter((i) => SENT_STATUSES.includes(i.status))
+  if (hideClosed.value) list = list.filter((i) => !i.position_closed)
+  if (priorityFilter.value) list = list.filter((i) => i.priority === priorityFilter.value)
   return list
 })
 
@@ -286,6 +293,8 @@ function clearFilters() {
   waitingOnly.value = false
   openOnly.value = false
   sentOnly.value = false
+  hideClosed.value = false
+  priorityFilter.value = ''
 }
 
 // The filters that are set right now, as a view stores them.
@@ -299,6 +308,8 @@ const currentFilters = computed(() => ({
   waiting: waitingOnly.value,
   open: openOnly.value,
   sent: sentOnly.value,
+  hideClosed: hideClosed.value,
+  priority: priorityFilter.value,
 }))
 
 function applyFilters(filters) {
@@ -312,6 +323,8 @@ function applyFilters(filters) {
   waitingOnly.value = f.waiting
   openOnly.value = f.open
   sentOnly.value = f.sent
+  hideClosed.value = f.hideClosed
+  priorityFilter.value = f.priority
 }
 
 // The numbers behind the built in views.
@@ -319,7 +332,7 @@ const viewCounts = computed(() => {
   const by = stats.value.by_status ?? {}
   return {
     all: total.value,
-    open: total.value - (by.rejected ?? 0) - (by.offer ?? 0),
+    open: total.value - (by.rejected ?? 0) - (by.offer ?? 0) - (by.withdrawn ?? 0),
     waiting: waitingIds.value.size,
     due: due.value.length,
   }
@@ -357,6 +370,22 @@ async function showStats() {
   } catch (e) {
     backendDown.value = true
   }
+}
+
+// The pages of the main navigation. On a phone the "secondary" ones move into the "More" menu.
+const NAV = [
+  { id: 'overview', icon: 'overview', label: 'nav.overview', secondary: true },
+  { id: 'applications', icon: 'list', label: 'nav.applications' },
+  { id: 'calendar', icon: 'calendar', label: 'nav.calendar' },
+  { id: 'documents', icon: 'file', label: 'nav.documents', secondary: true },
+  { id: 'stats', icon: 'chart', label: 'nav.stats', secondary: true },
+]
+const SECONDARY = NAV.filter((p) => p.secondary)
+
+function goTo(id) {
+  if (id === 'applications') showAll()
+  else if (id === 'stats') showStats()
+  else page.value = id
 }
 
 async function openForm(item) {
@@ -489,9 +518,22 @@ onUnmounted(() => {
       <a href="#" class="brand" @click.prevent="showAll">{{ t('app.name') }}</a>
 
       <nav class="site-nav" :aria-label="t('nav.label')">
-        <button :class="{ active: page === 'applications' }" :aria-current="page === 'applications' ? 'page' : null" @click="showAll">{{ t('nav.applications') }}</button>
-        <button :class="{ active: page === 'stats' }" :aria-current="page === 'stats' ? 'page' : null" @click="showStats">{{ t('nav.stats') }}</button>
-        <MenuButton :label="t('nav.data')" panel-class="data-panel">
+        <button
+          v-for="p in NAV"
+          :key="p.id"
+          type="button"
+          :class="{ active: page === p.id, 'nav-secondary': p.secondary }"
+          :aria-current="page === p.id ? 'page' : null"
+          @click="goTo(p.id)"
+        ><Icon :name="p.icon" /><span>{{ t(p.label) }}</span></button>
+        <MenuButton class="nav-more" panel-class="data-panel">
+          <template #label><Icon name="more" /><span>{{ t('nav.more') }}</span></template>
+          <template #default="{ close }">
+            <button v-for="p in SECONDARY" :key="p.id" class="menu-item" @click="goTo(p.id); close()">{{ t(p.label) }}</button>
+          </template>
+        </MenuButton>
+        <MenuButton panel-class="data-panel">
+          <template #label><Icon name="data" /><span>{{ t('nav.data') }}</span></template>
           <template #default="{ close }">
             <button class="menu-item" @click="openInbox(); close()">{{ t('menu.inbox') }}</button>
             <button class="menu-item" @click="showImport = true; close()">{{ t('menu.import') }}</button>
@@ -542,8 +584,34 @@ onUnmounted(() => {
     </div>
   </header>
 
-  <main id="main" tabindex="-1">
-    <template v-if="page === 'stats'">
+  <main id="main" tabindex="-1" :class="{ 'has-panel': detail }">
+    <template v-if="page === 'calendar'">
+      <div class="page-head"><h1>{{ t('nav.calendar') }}</h1></div>
+      <p v-if="error" class="error">{{ error }}</p>
+      <CalendarPage :items="everything" @open="(id) => (detailId = id)" @export="exportCalendar" />
+    </template>
+
+    <template v-else-if="page === 'overview'">
+      <div class="page-head"><h1>{{ t('nav.overview') }}</h1></div>
+      <p v-if="error" class="error">{{ error }}</p>
+      <OverviewPage
+        :items="everything"
+        :due="due"
+        @open="(id) => (detailId = id)"
+        @show="showFilters"
+        @show-due="showFilters({ due: true })"
+        @show-waiting="showFilters({ waiting: true })"
+        @calendar="page = 'calendar'"
+      />
+    </template>
+
+    <template v-else-if="page === 'documents'">
+      <div class="page-head"><h1>{{ t('nav.documents') }}</h1></div>
+      <p v-if="error" class="error">{{ error }}</p>
+      <DocumentsPage :items="everything" @open="(id) => (detailId = id)" />
+    </template>
+
+    <template v-else-if="page === 'stats'">
       <div class="page-head"><h1>{{ t('stats.title') }}</h1></div>
       <p v-if="error" class="error">{{ error }}</p>
       <StatsPage :items="allItems" :due="due" @show="showFilters" />
@@ -592,6 +660,8 @@ onUnmounted(() => {
         v-model:waiting="waitingOnly"
         v-model:open="openOnly"
         v-model:sent="sentOnly"
+        v-model:hide-closed="hideClosed"
+        v-model:priority="priorityFilter"
         :stats="stats"
         :total="total"
         :shown="visibleItems.length"

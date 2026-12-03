@@ -224,6 +224,8 @@ test.describe('text at 200 percent', () => {
     await expect(rows(page).first()).toBeVisible()
     expect(await fits(), 'list').toBe(true)
 
+    // at this width the navigation is the bar at the bottom, where the statistics are behind "Mehr"
+    await page.getByRole('button', { name: 'Mehr' }).click()
     await page.getByRole('button', { name: 'Statistik' }).click()
     await expect(page.locator('.tiles')).toBeVisible()
     expect(await fits(), 'statistics').toBe(true)

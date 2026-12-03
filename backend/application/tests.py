@@ -14,7 +14,7 @@ from rest_framework.test import APIClient
 
 from . import backup
 from .importer import run_import
-from .models import Application, ApplicationEvent, Attachment
+from .models import Application, ApplicationEvent, Attachment, Task
 
 
 class AttachmentApiTests(TestCase):
@@ -127,6 +127,15 @@ class ApplicationApiTests(TestCase):
         Application.objects.create(company="Beta")
         response = self.client.get(reverse("application-list"), {"search": "muster"})
         self.assertEqual([a["company"] for a in response.data], ["Alpha"])
+
+    def test_a_position_that_is_gone_is_marked_apart_from_the_status(self):
+        application = Application.objects.create(company="Alpha", status="applied")
+        self.assertFalse(application.position_closed)  # open until it is marked
+        response = self.client.patch(reverse("application-detail", args=[application.id]), {"position_closed": True}, format="json")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data["position_closed"])
+        self.assertEqual(response.data["status"], "applied")
+        self.assertEqual(response.data["events"][0]["kind"], "created")  # no extra history entry for the mark
 
     def test_ordering_by_relation_is_ignored(self):
         Application.objects.create(company="Alpha")
@@ -529,3 +538,56 @@ class FrontendServingTests(TestCase):
             (Path(folder) / "index.html").write_text("page", encoding="utf-8")
             with override_settings(FRONTEND_DIR=Path(folder)):
                 self.assertEqual(self.client.get("/api/applications/").status_code, 200)
+
+
+class ChecklistPriorityAndStatusTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.application = Application.objects.create(company="Alpha", status="applied")
+
+    def test_tasks_are_added_ticked_and_listed_with_the_application_in_order(self):
+        for text in ("Lebenslauf angepasst", "Anschreiben"):
+            response = self.client.post(reverse("task-list"), {"application": self.application.id, "text": text}, format="json")
+            self.assertEqual(response.status_code, 201)
+            self.assertFalse(response.data["done"])
+        first = Task.objects.get(text="Lebenslauf angepasst")
+        self.client.patch(reverse("task-detail", args=[first.id]), {"done": True}, format="json")
+        detail = self.client.get(reverse("application-detail", args=[self.application.id]))
+        self.assertEqual([(t["text"], t["done"]) for t in detail.data["tasks"]], [("Lebenslauf angepasst", True), ("Anschreiben", False)])
+
+    def test_a_task_needs_a_text_and_can_have_a_due_date(self):
+        empty = self.client.post(reverse("task-list"), {"application": self.application.id, "text": "  "}, format="json")
+        self.assertEqual(empty.status_code, 400)
+        ok = self.client.post(reverse("task-list"), {"application": self.application.id, "text": "Nachfassen", "due_date": "2026-12-20"}, format="json")
+        self.assertEqual(ok.data["due_date"], "2026-12-20")
+
+    def test_tasks_can_be_listed_per_application_and_go_with_the_application(self):
+        other = Application.objects.create(company="Beta")
+        Task.objects.create(application=self.application, text="A")
+        Task.objects.create(application=other, text="B")
+        listed = self.client.get(reverse("task-list"), {"application": other.id})
+        self.assertEqual([t["text"] for t in listed.data], ["B"])
+        self.client.delete(reverse("application-detail", args=[other.id]))  # trash
+        self.assertEqual([t["text"] for t in self.client.get(reverse("task-list")).data], ["A"])
+
+    def test_priority_is_empty_until_chosen_and_only_takes_the_three_values(self):
+        self.assertEqual(self.application.priority, "")
+        url = reverse("application-detail", args=[self.application.id])
+        self.assertEqual(self.client.patch(url, {"priority": "high"}, format="json").data["priority"], "high")
+        self.assertEqual(self.client.patch(url, {"priority": "urgent"}, format="json").status_code, 400)
+
+    def test_withdrawn_is_a_status_with_its_history_entry_and_a_bulk_target(self):
+        url = reverse("application-detail", args=[self.application.id])
+        response = self.client.patch(url, {"status": "withdrawn"}, format="json")
+        self.assertEqual(response.data["status"], "withdrawn")
+        self.assertEqual(response.data["events"][0]["status"], "withdrawn")
+        bulk = self.client.post(reverse("application-bulk"), {"ids": [self.application.id], "action": "status", "status": "planned"}, format="json")
+        self.assertEqual(bulk.data["changed"], 1)
+        bulk = self.client.post(reverse("application-bulk"), {"ids": [self.application.id], "action": "status", "status": "withdrawn"}, format="json")
+        self.assertEqual(bulk.data["changed"], 1)
+
+    def test_the_import_reads_priority_and_the_status_zurueckgezogen(self):
+        csv = "Unternehmen;Status;Priorität\nGamma GmbH;Zurückgezogen;Hoch\n".encode("utf-8")
+        run_import(SimpleUploadedFile("a.csv", csv))
+        gamma = Application.objects.get(company="Gamma GmbH")
+        self.assertEqual((gamma.status, gamma.priority), ("withdrawn", "high"))
