@@ -41,3 +41,21 @@ The complete list of what the tracker can do. The short version is in the [READM
 - Clear states: a placeholder while loading, a first-run page, a "no matches" page with a reset button and a retry page when the server is unreachable
 - The form keeps company, position, status and type on top, the other fields fold away in sections that start open when they already have data
 - German and English interface with a language switch, the choice is remembered in the browser
+- Saved views: three built-in ones (open, waiting for an answer, follow-up due) with their counts and your own, saved under a name from the current search, status and filters; they stay in the browser
+- Statistics with context and drill-down: the number of sent applications is compared with the 30 days before, the due follow-ups name the oldest one, the answer rate and the average say how many applications they are based on; the tiles, the status rows and the type rows open the list with exactly those applications
+- Dates in the table carry their distance to today ("12.11.2026 · vor 8 Tagen", "fällig seit 3 Tagen"), the table starts with the company and shows six columns by default (number and contact details can be switched on)
+- Colours keep their meaning: red is only for errors and deleting, a rejection is shown in dark grey with a cross and a struck-through name, an overdue date in amber
+- Bulk actions say how many applications were really changed and how many already had the value, can be undone, select all matches of a narrowed list and export just the selection as CSV
+- A list of all errors on top of the full form, each leading to its field; the other applications at the same company in the detail view
+- File names and numbers are set in a monospace font, numbers are right-aligned
+- The Sankey diagram is also shown as a table (from, to, count, share of the step it leaves) and can be exported: as an SVG file (vector graphic), as a PNG image at double size, or the table as a CSV file; the pictures always use the light colours on a white background, so they fit into a document or a slide in either theme
+- Below the Sankey diagram a list names the applications that are in it, one line each: company, the day it was sent and the type (Stelle, Initiativ, Vermittler or your own), newest first; it can be saved as a CSV file with the date in ISO form, so Excel can sort it
+- A position that was taken down or filled can be marked "Stelle nicht mehr vorhanden" in the detail view or the form; it is a mark apart from the status (the application was still sent), shown as a badge next to the position in the list, the cards and the board, and a filter hides these entries
+- Navigation as a sidebar from 1000 px width (Overview, Applications, Calendar, Documents, Statistics, Data menu, settings); on a phone it is a bar at the bottom with the rare pages behind "Mehr", and the rows of the list become cards
+- The detail view docks as a panel on the right from 1500 px width, so the list stays visible and usable; on smaller screens it is a window with a backdrop as before
+- Calendar page with a month, a week and a list view: interviews (amber), follow-ups that are awaited (blue) and open tasks with a date (lime); overdue ones and this week are listed beside it, a click opens the application, and the .ics file can be saved from there
+- Checklist per application (Aufgaben tab) with a progress bar, due dates that turn orange when they have passed, and the usual tasks added with one click
+- Priority (low, medium, high) set with three buttons in the detail view, as a field in the form and the table, and as a filter
+- Status "Zurückgezogen" for an application the applicant took back: dashed and quiet, not counted as open, and not part of the Sankey diagram
+- Overview page with the Today panel, the number of applications per status (a click shows them in the list), the next dates and the number of applications with open tasks
+- Page Documents: every uploaded file, the newest first, narrowed by type; it is a view on the applications and has no data of its own

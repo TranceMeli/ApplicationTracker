@@ -12,8 +12,8 @@ from .backup import zip_bytes
 from .geocoding import GeocodingError, geocode
 from .logos import LogoServiceError, clean_domain, content_type, get_logo
 from .importer import SUPPORTED_EXTENSIONS, ImportFileError, run_import
-from .models import Application, ApplicationEvent, Attachment
-from .serializers import ApplicationSerializer, AttachmentSerializer, EventSerializer, normalize_kind
+from .models import Application, ApplicationEvent, Attachment, Task
+from .serializers import ApplicationSerializer, AttachmentSerializer, EventSerializer, TaskSerializer, normalize_kind
 
 MAX_IMPORT_SIZE = 5 * 1024 * 1024  # 5 MB
 GEOCODE_BATCH = 8  # lookups per request, Nominatim allows one per second
@@ -31,7 +31,7 @@ class ApplicationViewSet(viewsets.ModelViewSet):
     serializer_class = ApplicationSerializer
 
     def get_queryset(self):
-        queryset = Application.objects.prefetch_related("attachments", "events")
+        queryset = Application.objects.prefetch_related("attachments", "events", "tasks")
         params = self.request.query_params
 
         for key in ("status", "channel", "work_mode"):
@@ -203,6 +203,17 @@ class EventViewSet(viewsets.ModelViewSet):
         if event.kind != ApplicationEvent.Kind.NOTE:
             return Response({"code": "not_a_note"}, status=400)
         return super().destroy(request, *args, **kwargs)
+
+
+class TaskViewSet(viewsets.ModelViewSet):
+    """The checklist of an application: add, tick, change the text or the date, remove."""
+
+    serializer_class = TaskSerializer
+
+    def get_queryset(self):
+        queryset = Task.objects.filter(application__deleted_at__isnull=True)
+        application = self.request.query_params.get("application")
+        return queryset.filter(application_id=application) if application else queryset
 
 
 class AttachmentViewSet(viewsets.ModelViewSet):

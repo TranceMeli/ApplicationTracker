@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { STATUS_KEYS, fmt, isDue } from '../constants'
 import { visibleTableFields } from '../fields'
 import { t } from '../i18n'
+import { overdueText, relativeDay } from '../relative'
 import CompanyLogo from './CompanyLogo.vue'
 import KindBadge from './KindBadge.vue'
 import Icon from './Icon.vue'
@@ -105,14 +106,14 @@ const arrow = (key) => (sort.value.key === key ? (sort.value.dir === 'asc' ? ' �
 
 <template>
   <div class="table-scroll">
-    <table>
+    <table class="app-table">
       <thead>
         <tr>
           <th class="sel">
             <input type="checkbox" :checked="allSelected" :aria-label="t('bulk.selectAll')" @change="toggleAll" />
           </th>
           <th></th>
-          <th v-for="f in visibleTableFields" :key="f.key" :aria-sort="ariaSort(f.key)">
+          <th v-for="f in visibleTableFields" :key="f.key" :class="{ num: f.key === 'id' }" :aria-sort="ariaSort(f.key)">
             <button class="sort" :title="t('sort.by', { name: t(f.label) })" @click="toggleSort(f.key)">
               {{ t(f.label) }}{{ arrow(f.key) }}
             </button>
@@ -150,9 +151,11 @@ const arrow = (key) => (sort.value.key === key ? (sort.value.dir === 'asc' ? ' �
             <td
               v-for="f in visibleTableFields"
               :key="f.key"
-              :class="{ overdue: f.key === 'follow_up' && overdue(r.item), clip: f.type === 'textarea' }"
+              :data-key="f.key"
+              :data-label="t(f.label)"
+              :class="{ overdue: f.key === 'follow_up' && overdue(r.item), clip: f.type === 'textarea', num: f.key === 'id' }"
             >
-              <template v-if="f.key === 'id'">{{ numbers.get(r.item.id) }}</template>
+              <span v-if="f.key === 'id'" class="mono">{{ numbers.get(r.item.id) }}</span>
               <div v-else-if="f.key === 'company'" class="company-cell">
                 <div class="company">
                   <CompanyLogo :item="r.item" />
@@ -183,11 +186,14 @@ const arrow = (key) => (sort.value.key === key ? (sort.value.dir === 'asc' ? ' �
                 <KindBadge v-if="r.item.kind" :item="r.item" />
                 <template v-else>–</template>
               </template>
+              <template v-else-if="f.key === 'position'">
+                {{ r.item.position || '–' }}<span v-if="r.item.position_closed" class="closed-badge">{{ t('position.closedShort') }}</span>
+              </template>
               <a v-else-if="f.type === 'email' && r.item.email" :href="`mailto:${r.item.email}`" @click.stop>{{ r.item.email }}</a>
               <a v-else-if="f.type === 'url' && r.item[f.key]" :href="r.item[f.key]" target="_blank" rel="noopener" @click.stop>↗</a>
               <template v-else-if="f.type === 'date'">
-                <template v-if="f.key === 'follow_up' && overdue(r.item)"><Icon name="clock" />{{ fmt(r.item[f.key]) }} · {{ t('due.overdue') }}</template>
-                <template v-else>{{ fmt(r.item[f.key]) }}</template>
+                <template v-if="f.key === 'follow_up' && overdue(r.item)"><Icon name="clock" />{{ fmt(r.item[f.key]) }} · {{ overdueText(r.item[f.key]) }}</template>
+                <template v-else>{{ fmt(r.item[f.key]) }}<span v-if="r.item[f.key]" class="rel"> · {{ relativeDay(r.item[f.key]) }}</span></template>
               </template>
               <template v-else-if="f.type === 'select'">
                 {{ r.item[f.key] ? t(`${f.optionsPrefix}.${r.item[f.key]}`) : '–' }}

@@ -2,7 +2,7 @@
 import { vBackdropClose } from '../backdrop'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { api } from '../api'
-import { KIND_KEYS, STATUS_KEYS, fmt, isDue, today } from '../constants'
+import { KIND_KEYS, PRIORITY_KEYS, STATUS_KEYS, fmt, isDue, today } from '../constants'
 import { detailSections, settings } from '../fields'
 import { locale, t } from '../i18n'
 import { askConfirm } from '../confirm'
@@ -18,10 +18,18 @@ const props = defineProps({
   index: { type: Number, default: -1 }, // position in the list that is shown, for the arrows
   count: { type: Number, default: 0 },
   kinds: { type: Array, default: () => [] }, // types in use
+  related: { type: Array, default: () => [] }, // the other applications at the same company
 })
-const emit = defineEmits(['close', 'edit', 'remove', 'changed', 'status', 'kind', 'update', 'prev', 'next', 'duplicate', 'favorite'])
+const emit = defineEmits(['open-related', 'close', 'edit', 'remove', 'changed', 'status', 'kind', 'update', 'prev', 'next', 'duplicate', 'favorite'])
 
 const ADDRESS = ['street', 'postal_code', 'city']
+
+// On a wide screen the detail view is a panel next to the list instead of a window over it (the style does the rest).
+const wide = window.matchMedia?.('(min-width: 1500px)')
+const docked = ref(Boolean(wide?.matches))
+const onWide = (e) => (docked.value = e.matches)
+onMounted(() => wide?.addEventListener?.('change', onWide))
+onUnmounted(() => wide?.removeEventListener?.('change', onWide))
 
 // ---------- the sections of the overview ----------
 const display = (f, raw) => {
@@ -102,7 +110,7 @@ const nextDate = computed(() => {
   if (item.follow_up && item.status === 'applied') {
     return { text: t('detail.followUp', { date: fmt(item.follow_up) }), due: isDue(item) }
   }
-  if (item.interview_date && item.interview_date >= today() && item.status !== 'rejected') {
+  if (item.interview_date && item.interview_date >= today() && !['rejected', 'withdrawn'].includes(item.status)) {
     return { text: t('detail.interviewOn', { date: fmt(item.interview_date) }), due: false }
   }
   return null
@@ -134,7 +142,7 @@ const steps = computed(() => {
   const { status, interview_date: interview } = props.item
   let keys = STEPS
   if (status === 'unsure') keys = ['unsure', ...STEPS]
-  else if (status === 'rejected') keys = ['planned', 'applied', ...(interview ? ['interview'] : []), 'rejected']
+  else if (status === 'rejected' || status === 'withdrawn') keys = ['planned', 'applied', ...(interview ? ['interview'] : []), status]
   const current = keys.indexOf(status)
   return keys.map((key, i) => {
     const state = i < current ? 'done' : i === current ? 'now' : 'todo'
@@ -144,7 +152,7 @@ const steps = computed(() => {
 
 // ---------- tabs ----------
 const TAB_KEY = 'tracker.detailTab'
-const TABS = ['overview', 'history', 'files']
+const TABS = ['overview', 'tasks', 'history', 'files']
 const readTab = () => {
   try {
     const stored = localStorage.getItem(TAB_KEY)
@@ -197,6 +205,45 @@ async function removeNote(e) {
     noteError.value = err.message
   }
 }
+
+// ---------- checklist ----------
+const tasks = computed(() => props.item.tasks ?? [])
+const tasksDone = computed(() => tasks.value.filter((task) => task.done).length)
+const taskText = ref('')
+const taskDue = ref('')
+const taskError = ref('')
+
+async function taskCall(call) {
+  try {
+    await call()
+    taskError.value = ''
+    emit('changed')
+  } catch (err) {
+    taskError.value = err.message
+  }
+}
+
+function addTask() {
+  const text = taskText.value.trim()
+  if (!text) {
+    taskError.value = t('tasks.needText')
+    return
+  }
+  taskCall(async () => {
+    await api.addTask(props.item.id, text, taskDue.value)
+    taskText.value = ''
+    taskDue.value = ''
+  })
+}
+
+const toggleTask = (task) => taskCall(() => api.updateTask(task.id, { done: !task.done }))
+const removeTask = (task) => taskCall(() => api.removeTask(task.id))
+
+// The usual steps, in the language that is on, so that a new checklist does not start empty.
+const addDefaultTasks = () =>
+  taskCall(async () => {
+    for (const key of ['cv', 'letter', 'files', 'followUp', 'thanks']) await api.addTask(props.item.id, t(`tasks.default.${key}`))
+  })
 
 // ---------- attachments ----------
 const kind = ref('cover_letter')
@@ -368,12 +415,12 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="overlay" v-backdrop-close="() => $emit('close')">
+  <div class="overlay" :class="{ docked }" v-backdrop-close="() => $emit('close')">
     <section
       class="dialog detail"
       :class="{ dropping }"
       role="dialog"
-      aria-modal="true"
+      :aria-modal="docked ? 'false' : 'true'"
       aria-labelledby="detail-title"
       @dragenter.prevent="onDragEnter"
       @dragover.prevent
@@ -425,6 +472,23 @@ onUnmounted(() => {
           <option value="">{{ t('field.kind') }}: –</option>
           <option v-for="k in kindOptions" :key="k" :value="k">{{ kindName(k) }}</option>
         </select>
+        <span class="seg prio" role="group" :aria-label="t('field.priority')">
+          <button
+            v-for="p in PRIORITY_KEYS"
+            :key="p"
+            type="button"
+            :class="{ active: item.priority === p }"
+            :aria-pressed="item.priority === p"
+            @click="$emit('update', item, { priority: item.priority === p ? '' : p })"
+          >{{ t(`priority.${p}`) }}</button>
+        </span>
+        <button
+          type="button"
+          class="closed-toggle"
+          :class="{ on: item.position_closed }"
+          :aria-pressed="!!item.position_closed"
+          @click="$emit('update', item, { position_closed: !item.position_closed })"
+        >{{ t('field.positionClosed') }}</button>
         <span v-if="nextDate" class="next-date" :class="{ due: nextDate.due }">{{ nextDate.text }}</span>
         <span class="quick-actions">
           <a v-if="item.email" :href="`mailto:${item.email}`">✉ {{ t('detail.mail') }}</a>
@@ -443,6 +507,9 @@ onUnmounted(() => {
 
       <div class="tabs" role="tablist">
         <button role="tab" :aria-selected="tab === 'overview'" :class="{ on: tab === 'overview' }" @click="tab = 'overview'">{{ t('detail.overview') }}</button>
+        <button role="tab" :aria-selected="tab === 'tasks'" :class="{ on: tab === 'tasks' }" @click="tab = 'tasks'">
+          {{ t('tasks.title') }} <span class="k">{{ tasks.length ? `${tasksDone}/${tasks.length}` : 0 }}</span>
+        </button>
         <button role="tab" :aria-selected="tab === 'history'" :class="{ on: tab === 'history' }" @click="tab = 'history'">
           {{ t('history.title') }} <span class="k">{{ events.length }}</span>
         </button>
@@ -495,11 +562,50 @@ onUnmounted(() => {
             </div>
           </section>
         </div>
+        <section v-if="related.length" class="related">
+          <h4>{{ t('related.title', { company: item.company }) }}</h4>
+          <ul>
+            <li v-for="r in related" :key="r.id">
+              <span class="mono sub">{{ t('table.nr') }} {{ r.number }}</span>
+              <button type="button" class="link" :aria-label="t('related.open', { n: r.number, name: r.position || item.company })" @click="$emit('open-related', r.id)">{{ r.position || '–' }}</button>
+              <span class="badge" :class="r.status">{{ t(`status.${r.status}`) }}</span>
+              <span class="rel">{{ fmt(r.date) }}</span>
+            </li>
+          </ul>
+          <button type="button" class="link" @click="$emit('duplicate', item)">{{ t('related.add') }}</button>
+        </section>
         <p v-if="!shownSections.length" class="sub">{{ t('detail.nothingFilled') }}</p>
         <div v-if="hiddenRows.length" class="not-filled">
           <span class="sub">{{ t('detail.notFilled') }}</span>
           <button v-for="row in hiddenRows" :key="row.key" class="add-field" @click="startEdit(row)">+ {{ t(row.label) }}</button>
         </div>
+      </div>
+
+      <div v-else-if="tab === 'tasks'" class="panel tasks" role="tabpanel">
+        <template v-if="tasks.length">
+          <p class="sub">{{ t('tasks.progress', { done: tasksDone, n: tasks.length }) }}</p>
+          <div class="progress" role="progressbar" :aria-label="t('tasks.title')" aria-valuemin="0" :aria-valuemax="tasks.length" :aria-valuenow="tasksDone">
+            <i :style="{ width: `${Math.round((tasksDone / tasks.length) * 100)}%` }"></i>
+          </div>
+          <ul class="task-list">
+            <li v-for="task in tasks" :key="task.id" :class="{ done: task.done }">
+              <label>
+                <input type="checkbox" :checked="task.done" @change="toggleTask(task)" />
+                <span>{{ task.text }}</span>
+              </label>
+              <span v-if="task.due_date" class="sub" :class="{ late: !task.done && task.due_date < today() }">{{ t('tasks.due', { date: fmt(task.due_date) }) }}</span>
+              <button type="button" :aria-label="t('tasks.remove', { text: task.text })" @click="removeTask(task)">×</button>
+            </li>
+          </ul>
+        </template>
+        <p v-else class="sub">{{ t('tasks.empty') }}</p>
+        <form class="note-form" @submit.prevent="addTask">
+          <input v-model="taskText" type="text" :placeholder="t('tasks.placeholder')" :aria-label="t('tasks.placeholder')" @input="taskError = ''" />
+          <input v-model="taskDue" type="date" :aria-label="t('tasks.dueLabel')" />
+          <button type="submit">{{ t('tasks.add') }}</button>
+        </form>
+        <p v-if="taskError" class="error">{{ taskError }}</p>
+        <p v-if="!tasks.length"><button type="button" @click="addDefaultTasks">{{ t('tasks.defaults') }}</button></p>
       </div>
 
       <div v-else-if="tab === 'history'" class="panel" role="tabpanel">

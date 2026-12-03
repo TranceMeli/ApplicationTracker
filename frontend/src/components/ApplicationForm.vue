@@ -1,6 +1,6 @@
 <script setup>
 import { vBackdropClose } from '../backdrop'
-import { computed, nextTick, reactive, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { today } from '../constants'
 import { clearDraft } from '../draft'
 import { FORM_FIELDS, detailSections, visibleFormFields } from '../fields'
@@ -19,8 +19,8 @@ const props = defineProps({
 }) // item {} = new application
 const emit = defineEmits(['save', 'close'])
 
-const KEYS = [...FORM_FIELDS.map((f) => f.key), 'is_favorite']
-const defaults = { date: today(), status: 'applied', is_favorite: false }
+const KEYS = [...FORM_FIELDS.map((f) => f.key), 'is_favorite', 'position_closed']
+const defaults = { date: today(), status: 'applied', is_favorite: false, position_closed: false }
 
 // Hidden fields stay in the form object, so their saved data is sent back unchanged.
 // Only editable fields are copied, not id, attachments or the looked-up coordinates.
@@ -63,18 +63,30 @@ function check(key) {
 }
 for (const key of Object.keys(RULES)) watch(() => form[key], () => (errors[key] = ''))
 
+// A field in a folded section is opened first, so the message can be seen.
+async function focusField(key) {
+  const input = document.getElementById(`field-${key}`)
+  const fold = input?.closest('details')
+  if (fold) fold.open = true
+  await nextTick()
+  input?.focus()
+}
+
+// After a failed try all errors are listed at the top, each one leads to its field. The list shrinks while they are fixed.
+const tried = ref(false)
+const summary = computed(() =>
+  tried.value
+    ? Object.keys(RULES)
+        .filter((key) => errors[key])
+        .map((key) => ({ key, text: `${t(FORM_FIELDS.find((f) => f.key === key)?.label ?? key)}: ${t(errors[key])}` }))
+    : [],
+)
+
 async function submit() {
+  tried.value = true
   for (const key of Object.keys(RULES)) check(key)
   const first = Object.keys(RULES).find((key) => errors[key])
-  if (first) {
-    // a field in a folded section is opened first, so the message can be seen
-    const input = document.getElementById(`field-${first}`)
-    const fold = input?.closest('details')
-    if (fold) fold.open = true
-    await nextTick()
-    input?.focus()
-    return
-  }
+  if (first) return focusField(first)
   const data = { ...form, link: normalizeLink(form.link) }
   for (const f of FORM_FIELDS) if (f.type === 'date') data[f.key] = data[f.key] || null
   emit('save', props.item.id, data)
@@ -94,6 +106,13 @@ function discard() {
     <form class="dialog" novalidate @submit.prevent="submit">
       <h2>{{ item.id ? t('form.edit') : t('form.new') }}</h2>
 
+      <div v-if="summary.length" class="error-summary wide" role="alert">
+        <strong>{{ t(summary.length === 1 ? 'validate.summaryOne' : 'validate.summary', { n: summary.length }) }}</strong>
+        <ul>
+          <li v-for="e in summary" :key="e.key"><a :href="`#field-${e.key}`" @click.prevent="focusField(e.key)">{{ e.text }}</a></li>
+        </ul>
+      </div>
+
       <FormField v-for="f in topFields" :key="f.key" :f="f" :form="form" :kind-options="kindOptions" :duplicates="duplicates" :errors="errors" @check="check" />
 
       <details v-for="section in sections" :key="section.id" class="fold" :open="section.open">
@@ -104,6 +123,7 @@ function discard() {
       </details>
 
       <label class="wide check"><input v-model="form.is_favorite" type="checkbox" /> {{ t('field.favoriteMark') }}</label>
+      <label class="wide check"><input v-model="form.position_closed" type="checkbox" /> {{ t('field.positionClosed') }}</label>
       <p v-if="error" class="error wide">{{ error }}</p>
       <div class="buttons" @mousedown.prevent>
         <button type="button" @click="request">{{ t('btn.cancel') }}</button>

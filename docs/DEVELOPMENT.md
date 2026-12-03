@@ -92,6 +92,10 @@ application-tracker/
         ├── fields.js           Field catalog and visibility settings
         ├── icons.js            Line icons for the statuses and a few actions
         ├── exporter.js         CSV export and import template download
+        ├── calendarView.js     Days, weeks and events of the calendar page
+        ├── directory.js        Lines of the page Documents
+        ├── sankeyLayout.js     Geometry and table rows of the Sankey diagram
+        ├── sankeyExport.js     SVG and PNG export of the Sankey diagram
         ├── i18n.js             German and English texts
         ├── inbox.js            Company, kind and name proposed for dropped files
         ├── today.js            What the Today panel lists
@@ -119,6 +123,9 @@ application-tracker/
             ├── CompanyLogo.vue
             ├── ApplicationBoard.vue
             ├── StatsPage.vue
+            ├── OverviewPage.vue
+            ├── CalendarPage.vue
+            ├── DocumentsPage.vue
             ├── BulkBar.vue
             ├── ToastBar.vue
             ├── ConfirmDialog.vue

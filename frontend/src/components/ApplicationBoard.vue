@@ -56,7 +56,7 @@ const waiting = (i) => (OPEN_STATUSES.includes(i.status) && i.date ? daysBetween
           <CompanyLogo :item="i" />
           <strong class="card-title">{{ i.company }}</strong>
         </div>
-        <p v-if="i.position" class="card-position">{{ i.position }}</p>
+        <p v-if="i.position" class="card-position">{{ i.position }}<span v-if="i.position_closed" class="closed-badge">{{ t('position.closedShort') }}</span></p>
         <KindBadge :item="i" />
         <p v-if="waiting(i) !== null" class="sub" :class="{ due: isDue(i) }">{{ t('stats.days', { n: waiting(i) }) }}</p>
         <span class="status-cell" :class="i.status">

@@ -36,7 +36,7 @@ const place = (i) => [i.postal_code, i.city].filter(Boolean).join(' ')
         >{{ i.is_favorite ? '★' : '☆' }}</button>
       </div>
 
-      <p v-if="i.position" class="card-position">{{ i.position }}</p>
+      <p v-if="i.position" class="card-position">{{ i.position }}<span v-if="i.position_closed" class="closed-badge">{{ t('position.closedShort') }}</span></p>
       <div v-if="i.tags" class="tags">
         <span v-for="tag in i.tags.split(', ')" :key="tag" class="tag">{{ tag }}</span>
       </div>

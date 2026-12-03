@@ -11,8 +11,8 @@ class AttachmentInline(admin.TabularInline):
 
 @admin.register(Application)
 class ApplicationAdmin(admin.ModelAdmin):
-    list_display = ("id", "date", "company", "position", "city", "status", "is_favorite")
-    list_filter = ("status", "is_favorite", "work_mode", "channel")
+    list_display = ("id", "date", "company", "position", "city", "status", "priority", "is_favorite")
+    list_filter = ("status", "is_favorite", "position_closed", "priority", "work_mode", "channel")
     search_fields = ("company", "position", "contact_person", "city")
     inlines = [AttachmentInline]
     readonly_fields = ("deleted_at",)

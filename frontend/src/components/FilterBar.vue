@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { STATUS_KEYS } from '../constants'
+import { PRIORITY_KEYS, STATUS_KEYS } from '../constants'
 import { t } from '../i18n'
 import { kindClass, kindName, knownKinds } from '../kind'
 import MenuButton from './MenuButton.vue'
@@ -15,6 +15,10 @@ const kind = defineModel('kind')
 const group = defineModel('group')
 const due = defineModel('due')
 const waiting = defineModel('waiting')
+const open = defineModel('open')
+const sent = defineModel('sent')
+const hideClosed = defineModel('hideClosed')
+const priority = defineModel('priority')
 
 const NONE = '__none__' // the server lists the applications without a type for this value
 const kinds = computed(() => knownKinds(props.stats.by_kind))
@@ -32,6 +36,10 @@ const activeChips = computed(() =>
     favorite.value && { key: 'favorite', text: t('filter.favoritesOnly'), clear: () => (favorite.value = false) },
     due.value && { key: 'due', text: t('filter.dueOnly'), clear: () => (due.value = false) },
     waiting.value && { key: 'waiting', text: t('filter.waitingOnly'), clear: () => (waiting.value = false) },
+    open.value && { key: 'open', text: t('filter.openOnly'), clear: () => (open.value = false) },
+    sent.value && { key: 'sent', text: t('filter.sentOnly'), clear: () => (sent.value = false) },
+    priority.value && { key: 'priority', text: t('filter.activePriority', { name: t(`priority.${priority.value}`) }), clear: () => (priority.value = '') },
+    hideClosed.value && { key: 'hideClosed', text: t('filter.hideClosed'), clear: () => (hideClosed.value = false) },
   ].filter(Boolean),
 )
 
@@ -43,6 +51,10 @@ function reset() {
   kind.value = ''
   due.value = false
   waiting.value = false
+  open.value = false
+  sent.value = false
+  hideClosed.value = false
+  priority.value = ''
 }
 
 // The row below the bar is there whenever the list is narrowed down, also by the search or a status.
@@ -114,6 +126,19 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
           </div>
         </div>
 
+        <div class="filter-section">
+          <h5>{{ t('field.priority') }}</h5>
+          <div class="seg">
+            <button
+              v-for="p in PRIORITY_KEYS"
+              :key="p"
+              :class="{ active: priority === p }"
+              :aria-pressed="priority === p"
+              @click="priority = priority === p ? '' : p"
+            >{{ t(`priority.${p}`) }}</button>
+          </div>
+        </div>
+
         <div v-if="tagNames.length" class="filter-section">
           <h5>{{ t('filter.tags') }}</h5>
           <div class="seg tag-list">
@@ -130,6 +155,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
         <div class="filter-section">
           <h5>{{ t('filter.more') }}</h5>
           <label class="check"><input v-model="favorite" type="checkbox" /> {{ t('filter.favoritesOnly') }}</label>
+          <label class="check"><input v-model="hideClosed" type="checkbox" /> {{ t('filter.hideClosed') }}</label>
           <label class="check">
             <input v-model="due" type="checkbox" :disabled="!dueCount && !due" />
             {{ t('filter.dueOnly') }} <span class="sub">({{ dueCount }})</span>

@@ -1,6 +1,6 @@
 import { locale } from './i18n'
 
-export { STATUS_KEYS, BUILTIN_KINDS, OPEN_STATUSES, SENT_STATUSES } from './status'
+export { STATUS_KEYS, BUILTIN_KINDS, OPEN_STATUSES, SENT_STATUSES, CLOSED_STATUSES, PRIORITY_KEYS } from './status'
 import { OPEN_STATUSES } from './status'
 
 export const today = () => {

@@ -1,13 +1,22 @@
 <script setup>
 import { computed } from 'vue'
-import { SENT_STATUSES, STATUS_KEYS, daysBetween } from '../constants'
+import { SENT_STATUSES, STATUS_KEYS, daysBetween, fmt, today } from '../constants'
 import { comboLabel, kindIndex, knownKinds } from '../kind'
 import { t } from '../i18n'
+import { sentTrend } from '../trend'
+import { download, downloadFlowCsv, downloadSentCsv } from '../exporter'
+import { sentRows } from '../sentList'
+import { flowRows } from '../sankeyLayout'
+import { buildSankeySvg, svgToPngBlob } from '../sankeyExport'
+import { showToast } from '../toast'
 import SankeyChart from './SankeyChart.vue'
 
 const props = defineProps({ items: Array, due: Array })
+// A click on a number shows the applications behind it: the app switches to the list with these filters.
+const emit = defineEmits(['show'])
+const show = (filters) => emit('show', filters)
 
-const COLORS = { rejected: 'var(--danger)' }
+const COLORS = { rejected: 'var(--rejected)' }
 const colorOf = (key) => COLORS[key] ?? `var(--${key})`
 
 const sent = computed(() => props.items.filter((i) => SENT_STATUSES.includes(i.status)))
@@ -30,13 +39,21 @@ const answerDate = (i) => {
   return dates[0] ?? null
 }
 
-const avgDays = computed(() => {
-  const spans = sent.value
+const spans = computed(() =>
+  sent.value
     .filter((i) => i.date && answerDate(i))
     .map((i) => daysBetween(i.date, answerDate(i)))
-    .filter((n) => n >= 0)
-  return spans.length ? Math.round(spans.reduce((a, b) => a + b, 0) / spans.length) : null
+    .filter((n) => n >= 0),
+)
+const avgDays = computed(() => (spans.value.length ? Math.round(spans.value.reduce((a, b) => a + b, 0) / spans.value.length) : null))
+
+// The context of the numbers: how the sending develops, and how late the oldest follow up is.
+const trend = computed(() => {
+  const { recent, before, diff } = sentTrend(sent.value)
+  if (!recent && !before) return ''
+  return diff > 0 ? t('stats.trendUp', { n: diff }) : diff < 0 ? t('stats.trendDown', { n: -diff }) : t('stats.trendSame')
 })
+const oldestDue = computed(() => Math.max(0, ...props.due.map((d) => daysBetween(d.follow_up, today()))))
 
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const weekStart = (isoDate) => {
@@ -94,6 +111,22 @@ const combos = computed(() => {
   return list.map((c) => ({ ...c, label: comboLabel(c.status, c.kind), color: `var(--kt${kindIndex(c.kind)})`, width: Math.round((c.n / max) * 100) }))
 })
 
+const flowTable = computed(() => flowRows(flow.value.columns, flow.value.links))
+const sentTable = computed(() => sentRows(sent.value))
+
+// The diagram as a picture (SVG, or PNG at double size) and the table as a CSV file, named after the day.
+async function exportFlow(kind) {
+  const name = `${t('stats.flowFile')}-${today()}`
+  try {
+    if (kind === 'csv') return downloadFlowCsv(flowTable.value)
+    const picture = buildSankeySvg(flow.value.columns, flow.value.links, t('stats.flow'))
+    if (kind === 'svg') return download(`${name}.svg`, new Blob([picture.svg], { type: 'image/svg+xml;charset=utf-8' }))
+    download(`${name}.png`, await svgToPngBlob(picture))
+  } catch {
+    showToast(t('stats.exportFailed'), { ms: 4000 })
+  }
+}
+
 // The path of the applications that were sent (planned and unsure ones are not part of it): answered or not, then the outcome.
 const flow = computed(() => {
   const sentN = sent.value.length
@@ -110,7 +143,7 @@ const flow = computed(() => {
         { id: 'answered', label: t('stats.answered'), value: answeredN, color: 'var(--applied)' },
       ],
       [
-        { id: 'rejected', label: t('status.rejected'), value: rejected, color: 'var(--danger)' },
+        { id: 'rejected', label: t('status.rejected'), value: rejected, color: 'var(--rejected)' },
         { id: 'interview', label: t('status.interview'), value: interview, color: 'var(--interview)' },
         { id: 'offer', label: t('status.offer'), value: offer, color: 'var(--offer)' },
         { id: 'undecided', label: t('stats.flowUndecided'), value: undecided, color: 'var(--faint)' },
@@ -133,10 +166,21 @@ const short = (isoDate) => isoDate.slice(8, 10) + '.' + isoDate.slice(5, 7) + '.
 <template>
   <section class="stats">
     <div class="tiles">
-      <div class="tile"><strong>{{ sent.length }}</strong><span>{{ t('stats.total') }}</span></div>
-      <div class="tile"><strong>{{ rate === null ? t('stats.none') : `${rate} %` }}</strong><span>{{ t('stats.rate') }}</span></div>
-      <div class="tile"><strong>{{ avgDays === null ? t('stats.none') : avgDays }}</strong><span>{{ t('stats.avgDays') }}</span></div>
-      <div class="tile" :class="{ warn: due.length }"><strong>{{ due.length }}</strong><span>{{ t('stats.due') }}</span></div>
+      <button type="button" class="tile drill" :title="t('stats.showList')" @click="show({ sent: true })">
+        <strong>{{ sent.length }}</strong><span>{{ t('stats.total') }}</span><small v-if="trend">{{ trend }}</small>
+      </button>
+      <div class="tile">
+        <strong>{{ rate === null ? t('stats.none') : `${rate} %` }}</strong><span>{{ t('stats.rate') }}</span>
+        <small v-if="rate !== null">{{ t('stats.rateOf', { a: answered.length, b: sent.length }) }}</small>
+      </div>
+      <div class="tile">
+        <strong>{{ avgDays === null ? t('stats.none') : avgDays }}</strong><span>{{ t('stats.avgDays') }}</span>
+        <small v-if="avgDays !== null">{{ t('stats.avgOf', { n: spans.length }) }}</small>
+      </div>
+      <button type="button" class="tile drill" :class="{ warn: due.length }" :title="t('stats.showList')" :disabled="!due.length" @click="show({ due: true })">
+        <strong>{{ due.length }}</strong><span>{{ t('stats.due') }}</span>
+        <small>{{ due.length ? t('stats.dueOldest', { n: oldestDue }) : t('stats.dueNone') }}</small>
+      </button>
     </div>
 
     <p v-if="!sent.length" class="empty">{{ t('stats.noData') }}</p>
@@ -150,8 +194,64 @@ const short = (isoDate) => isoDate.slice(8, 10) + '.' + isoDate.slice(5, 7) + '.
         </div>
       </div>
 
-      <h2>{{ t('stats.flow') }}</h2>
+      <div class="flow-head">
+        <h2>{{ t('stats.flow') }}</h2>
+        <div class="export-row" role="group" :aria-label="t('stats.flowExport')">
+          <span>{{ t('stats.flowExport') }}</span>
+          <button type="button" :title="t('stats.flowExportSvg')" @click="exportFlow('svg')">SVG</button>
+          <button type="button" :title="t('stats.flowExportPng')" @click="exportFlow('png')">PNG</button>
+          <button type="button" :title="t('stats.flowExportCsv')" @click="exportFlow('csv')">CSV</button>
+        </div>
+      </div>
       <SankeyChart :columns="flow.columns" :links="flow.links" :label="t('stats.flow')" />
+
+      <h3 class="flow-table-title">{{ t('stats.flowTable') }}</h3>
+      <div class="table-scroll flow-table-wrap">
+        <table class="flow-table">
+          <thead>
+            <tr>
+              <th>{{ t('stats.flowFrom') }}</th>
+              <th>{{ t('stats.flowTo') }}</th>
+              <th class="num">{{ t('stats.flowCount') }}</th>
+              <th class="num">{{ t('stats.flowShare') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="r in flowTable" :key="`${r.from}-${r.to}`">
+              <td>{{ r.from }}</td>
+              <td>{{ r.to }}</td>
+              <td class="num">{{ r.value }}</td>
+              <td class="num">{{ r.share }} %</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub">{{ t('stats.flowShareHint') }}</p>
+
+      <div class="flow-head">
+        <h3 class="flow-table-title">{{ t('stats.listTitle', { n: sentTable.length }) }}</h3>
+        <div class="export-row">
+          <button type="button" :title="t('stats.listExportCsv')" @click="downloadSentCsv(sentTable)">CSV</button>
+        </div>
+      </div>
+      <div class="table-scroll sent-table-wrap">
+        <table class="flow-table sent-table">
+          <thead>
+            <tr>
+              <th>{{ t('field.company') }}</th>
+              <th>{{ t('stats.listDate') }}</th>
+              <th>{{ t('field.kind') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="r in sentTable" :key="r.id">
+              <td>{{ r.company }}</td>
+              <td>{{ fmt(r.date) }}</td>
+              <td>{{ r.kind || '–' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
       <h2>{{ t('stats.funnel') }}</h2>
       <div class="funnel">
@@ -165,20 +265,20 @@ const short = (isoDate) => isoDate.slice(8, 10) + '.' + isoDate.slice(5, 7) + '.
 
     <h2>{{ t('stats.byKind') }}</h2>
     <div class="funnel">
-      <div v-for="c in combos" :key="c.key" class="funnel-row">
+      <button v-for="c in combos" :key="c.key" type="button" class="funnel-row drill" :title="t('stats.showList')" @click="show({ status: c.status, kind: c.kind })">
         <span class="funnel-label">{{ c.label }}</span>
         <div class="funnel-track"><div class="funnel-bar" :style="{ width: `${c.width}%`, background: c.color }"></div></div>
         <strong>{{ c.n }}</strong>
-      </div>
+      </button>
     </div>
 
     <h2>{{ t('stats.byStatus') }}</h2>
     <div class="funnel">
-      <div v-for="s in byStatus" :key="s.key" class="funnel-row">
+      <button v-for="s in byStatus" :key="s.key" type="button" class="funnel-row drill" :title="t('stats.showList')" @click="show({ status: s.key })">
         <span class="funnel-label">{{ t(`status.${s.key}`) }}</span>
         <div class="funnel-track"><div class="funnel-bar" :style="{ width: `${s.width}%`, background: colorOf(s.key) }"></div></div>
         <strong>{{ s.n }}</strong>
-      </div>
+      </button>
     </div>
   </section>
 </template>
