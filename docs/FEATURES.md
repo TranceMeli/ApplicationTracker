@@ -59,3 +59,5 @@ The complete list of what the tracker can do. The short version is in the [READM
 - Status "Zurückgezogen" for an application the applicant took back: dashed and quiet, not counted as open, and not part of the Sankey diagram
 - Overview page with the Today panel, the number of applications per status (a click shows them in the list), the next dates and the number of applications with open tasks
 - Page Documents: every uploaded file, the newest first, narrowed by type; it is a view on the applications and has no data of its own
+- Tokens for motion (120, 200 and 280 ms with one ease-out curve), elevation (two shadow levels, also for the dark theme) and spacing; buttons press down a little and have a disabled and a loading state, windows and the message fade in, and all of it stands still with "reduce motion" switched on
+- A save shows a spinner on the button and cannot be sent twice; an error at a field has a symbol next to the text; a lost connection keeps the list on the screen with a notice and "Erneut versuchen"; while loading, the placeholder has the shape of the list

@@ -68,6 +68,7 @@ const selected = ref([])
 const backendDown = ref(false)
 const loaded = ref(false) // false until the first answer (or failure) of the backend, shows the placeholder
 const errorText = ref('')
+const saving = ref(false) // a save is on its way, the button of the form shows it
 const editing = ref(null) // null = closed, {} = new, {id, ...} = edit
 const companies = ref([]) // id and name of every application, for the warning about doubles
 const detailId = ref(null)
@@ -174,7 +175,14 @@ async function mutate(operation) {
 }
 
 async function save(id, data) {
-  const saved = await mutate(() => id ? api.update(id, data) : api.create(data))
+  if (saving.value) return
+  saving.value = true
+  let saved
+  try {
+    saved = await mutate(() => id ? api.update(id, data) : api.create(data))
+  } finally {
+    saving.value = false
+  }
   if (!saved) return
   if (!id) clearDraft()
   closeForm()
@@ -669,6 +677,11 @@ onUnmounted(() => {
       />
 
       <p v-if="error && !backendDown" class="error">{{ error }}</p>
+      <div v-if="backendDown && visibleItems.length" class="offline" role="alert">
+        <Icon name="rejected" />
+        <span>{{ t('offline.text') }}</span>
+        <button @click="load">{{ t('state.retry') }}</button>
+      </div>
 
       <BulkBar
         v-if="selected.length && view === 'list'"
@@ -713,8 +726,8 @@ onUnmounted(() => {
           <CompanyMap v-else :items="visibleItems" @open="(i) => (detailId = i.id)" />
         </template>
       </template>
-      <div v-else-if="!loaded" class="skeleton" role="status" aria-busy="true" :aria-label="t('state.loading')">
-        <i v-for="n in 8" :key="n"></i>
+      <div v-else-if="!loaded" class="skeleton rows" role="status" aria-busy="true" :aria-label="t('state.loading')">
+        <div v-for="n in 8" :key="n" class="sk-row"><i></i><i></i><i></i><i></i></div>
       </div>
       <div v-else-if="backendDown" class="state failed" role="alert">
         <Icon name="rejected" />
@@ -771,7 +784,7 @@ onUnmounted(() => {
       @expand="expandQuick"
       @close="closeForm"
     />
-    <ApplicationForm v-if="editing" :item="editing" :error="errorText" :companies="companies" :kinds="kindKeys" @save="save" @close="closeForm" />
+    <ApplicationForm v-if="editing" :item="editing" :error="errorText" :busy="saving" :companies="companies" :kinds="kindKeys" @save="save" @close="closeForm" />
     <FieldSettings v-if="showSettings" @close="showSettings = false" />
     <InboxDialog v-if="inboxFiles" :companies="companies" :files="inboxFiles" @close="inboxFiles = null" @done="inboxDone" />
     <div v-if="fileDrag" class="page-drop" aria-hidden="true"><span>{{ t('inbox.dropOverlay') }}</span></div>

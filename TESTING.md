@@ -6,7 +6,7 @@ The tracker has three layers of automated tests. Each layer catches a different 
 |---|---|---|---|---|---|
 | Backend | Django `TestCase` | `backend/application/tests.py`, `test_launcher.py` | 57 | the API with a temporary test database | a few seconds |
 | Frontend logic | Vitest + jsdom | `frontend/tests/` | 106 | single functions, no browser | about 5 seconds |
-| Browser (end to end) | Playwright + Microsoft Edge | `frontend/e2e/` | 100 | the real app with its own backend and database | about 1 minute |
+| Browser (end to end) | Playwright + Microsoft Edge | `frontend/e2e/` | 104 | the real app with its own backend and database | about 1 minute |
 
 ## Quick start
 
@@ -110,6 +110,7 @@ Every test starts with an empty database, German, the light theme and the list v
 | `overview.spec.js` | Saved views (counts, narrowing, saving under a name, after a reload, deleting), statistics that open the list, the trend next to the sent number, the table (company first, relative dates, a rejection in grey and an overdue date in amber, not red), bulk actions (result message, skipped ones, undo, select all matches, export of the selection), the list of errors on top of the form with links, the other applications at the same company, and no horizontal scrolling at the width of 200 % zoom. |
 | `checklist.spec.js` | The checklist (usual tasks, ticking, progress, a date that has passed, removing, English), the priority (set, taken back, filter) and the status Zurückgezogen (chosen in the list, left out of Offen, a column on the board). |
 | `calendar.spec.js` | The calendar page: interviews, follow-ups and tasks on their day, a click opening the application, overdue and this week, moving by month, the week and list views, "+n weitere", and English with the .ics file. |
+| `states.spec.js` | The states of the screens: the loading placeholder with a row for every application, a lost connection that keeps the list and offers to try again, the save button that shows it is busy and cannot be pressed twice, and an error at a field that has a symbol and a text. |
 | `pages.spec.js` | The navigation (sidebar on a wide screen, bar at the bottom on a phone with "Mehr"), the rows as cards on a phone, the overview, the page Documents, and the detail panel that docks on a very wide screen. |
 | `closed.spec.js` | The mark "Stelle nicht mehr vorhanden": set and taken back in the detail view without touching the status, ticked in the form, the badge in the list, the filter that hides these positions, and the English texts. |
 | `flow.spec.js` | The Sankey diagram as a table with count and share, the export as an SVG file without any dependence on the page, as a PNG image (signature and width at double size) and as a CSV file with the byte order mark, the list of the applications behind the diagram (company, day sent, Stelle or Initiativ, only sent applications, newest first) with its CSV file, and the English texts and file name. |

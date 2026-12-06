@@ -11,7 +11,7 @@ A web app for people who apply for jobs: it keeps every application from the fir
 The project is under active development, so features and the data model may still change. The app has no login and is meant for local use (see [Security](docs/API.md#notes)).
 
 <p align="center">
-  <img src="frontend/src/assets/screenshot/preview-list.jpg" alt="Applications as a list, with the sidebar, the Today panel, filters and status icons" width="48%">
+  <img src="frontend/src/assets/screenshot/preview-list.jpg" alt="Applications as a list, every row shaded in the color of its status, with the sidebar, the Today panel and filters" width="48%">
   <img src="frontend/src/assets/screenshot/preview-detail.jpg" alt="Detail panel docked beside the list, with priority, status bar and tabs" width="48%">
 </p>
 <p align="center">

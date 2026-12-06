@@ -14,6 +14,7 @@ import FormField from './FormField.vue'
 const props = defineProps({
   item: Object,
   error: String,
+  busy: Boolean, // the save is on its way
   companies: { type: Array, default: () => [] },
   kinds: { type: Array, default: () => [] }, // types in use, offered as suggestions
 }) // item {} = new application
@@ -83,6 +84,7 @@ const summary = computed(() =>
 )
 
 async function submit() {
+  if (props.busy) return
   tried.value = true
   for (const key of Object.keys(RULES)) check(key)
   const first = Object.keys(RULES).find((key) => errors[key])
@@ -127,7 +129,7 @@ function discard() {
       <p v-if="error" class="error wide">{{ error }}</p>
       <div class="buttons" @mousedown.prevent>
         <button type="button" @click="request">{{ t('btn.cancel') }}</button>
-        <button class="primary" type="submit">{{ t('btn.save') }}</button>
+        <button class="primary" :class="{ loading: busy }" type="submit" :aria-busy="busy || undefined">{{ t('btn.save') }}</button>
       </div>
       <DiscardGuard v-if="asking" @keep="keep" @discard="discard" />
     </form>

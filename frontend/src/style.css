@@ -945,3 +945,76 @@ tr.withdrawn td:first-child { box-shadow: inset 4px 0 0 var(--withdrawn); }
   .app-table td.actions { grid-area: 1 / 4; }
   .app-table tr { grid-template-columns: auto auto minmax(0, 1fr) auto; }
 }
+
+/* ---- tokens for motion, elevation and spacing, and the states of buttons, fields and screens ---- */
+:root {
+  --sp-1: .25rem; --sp-2: .5rem; --sp-3: 1rem; --sp-4: 1.5rem; --sp-5: 2rem; --sp-6: 3rem; /* 4 px steps up to 8, then a 8 px grid */
+  --dur-fast: 120ms; --dur-base: 200ms; --dur-slow: 280ms; --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --shadow-1: 0 1px 2px rgba(31, 35, 40, .12), 0 1px 1px rgba(31, 35, 40, .08);
+  --shadow-2: 0 8px 24px rgba(31, 35, 40, .16), 0 2px 6px rgba(31, 35, 40, .1);
+}
+:root[data-theme="dark"] {
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .5), 0 1px 1px rgba(0, 0, 0, .35);
+  --shadow-2: 0 8px 24px rgba(0, 0, 0, .55), 0 2px 6px rgba(0, 0, 0, .4);
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes rise-in { from { opacity: 0; translate: 0 var(--sp-2); } }
+
+/* Buttons: a short press, a disabled and a loading state. Only transform and colors move. */
+button { transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+button:active:not(:disabled):not(.loading) { transform: scale(.98); }
+button:disabled { opacity: .4; cursor: not-allowed; }
+button.loading { pointer-events: none; cursor: progress; }
+button.loading::before { content: ''; display: inline-block; width: .9em; height: .9em; margin-right: var(--sp-2); vertical-align: -.1em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+
+/* Windows, menus and the message appear instead of jumping in. Opacity only, so nothing moves under a click. */
+.overlay .dialog, .menu-panel { animation: fade-in var(--dur-base) var(--ease-out); }
+.overlay:not(.docked) .dialog { box-shadow: var(--shadow-2); }
+.overlay.docked .dialog { animation: fade-in var(--dur-slow) var(--ease-out); }
+.toast { box-shadow: var(--shadow-2); animation: rise-in var(--dur-base) var(--ease-out); }
+
+/* An error at a field says it with a symbol too, not with the color alone. */
+.field-error { display: flex; gap: var(--sp-1); align-items: flex-start; }
+.field-error::before { content: ''; flex: none; width: 1em; height: 1em; margin-top: .15em; background: currentColor; -webkit-mask: var(--ico-alert) center / contain no-repeat; mask: var(--ico-alert) center / contain no-repeat; }
+:root { --ico-alert: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 7v6M12 16.5v.01'/%3E%3C/svg%3E"); }
+
+/* The server does not answer, but the list on the screen is still the last state. */
+.offline { display: flex; align-items: center; gap: var(--sp-3); margin-bottom: var(--sp-3); padding: var(--sp-2) var(--sp-3); background: var(--warning-soft); color: var(--warning-ink); border: 1px solid var(--warning); box-shadow: inset 4px 0 0 var(--warning); font-size: var(--fs-14); font-weight: 600; }
+.offline .ico { flex: none; width: 1.25rem; height: 1.25rem; }
+.offline button { margin-left: auto; flex: none; color: var(--ink); }
+
+/* Loading keeps the shape of the list: a row for every application. */
+.skeleton.rows { gap: 0; padding: 0 var(--sp-3); }
+.skeleton.rows .sk-row { display: grid; grid-template-columns: 1rem minmax(0, 1.4fr) minmax(0, 1fr) 5rem; gap: var(--sp-3); align-items: center; padding: .85rem 0; border-bottom: 1px solid var(--line); }
+.skeleton.rows .sk-row:last-child { border-bottom: none; }
+.skeleton.rows .sk-row i { width: auto; }
+.skeleton.rows .sk-row i:first-child { height: 1rem; }
+.skeleton.rows .sk-row:nth-child(2n) i:nth-child(2) { width: 70%; }
+.skeleton.rows .sk-row:nth-child(3n) i:nth-child(3) { width: 55%; }
+@media (max-width: 700px) { .skeleton.rows .sk-row { grid-template-columns: 1rem minmax(0, 1fr) 4rem; } .skeleton.rows .sk-row i:nth-child(3) { display: none; } }
+
+/* The whole row takes a light shade of its status color, not only the bar on the left; planned and withdrawn stay plain. */
+tbody tr.unsure td { background: color-mix(in srgb, var(--unsure-soft) 70%, var(--surface)); }
+tbody tr.applied td { background: color-mix(in srgb, var(--applied-soft) 70%, var(--surface)); }
+tbody tr.interview td { background: color-mix(in srgb, var(--interview-soft) 70%, var(--surface)); }
+tbody tr.offer td { background: color-mix(in srgb, var(--green-100) 80%, var(--surface)); }
+tbody tr.rejected td { background: color-mix(in srgb, var(--rejected-soft) 55%, var(--surface)); }
+:root[data-theme="dark"] tbody tr.offer td { background: color-mix(in srgb, var(--green-900) 70%, var(--surface)); }
+tbody tr.unsure:hover td, tbody tr.applied:hover td, tbody tr.interview:hover td, tbody tr.offer:hover td, tbody tr.rejected:hover td { filter: brightness(.96); }
+tbody tr.picked td { background: var(--tint); }
+
+/* The page title sits on a lime background instead of being underlined. */
+h1 { background: var(--yellow); color: var(--on-accent); box-shadow: none; padding: .1em .5em; }
+:root[data-theme="dark"] h1 { background: var(--lime-700); color: var(--n0); box-shadow: none; }
+
+/* On a phone the row is a card: the shade belongs to the card, not to every line in it. */
+@media (max-width: 700px) {
+  .app-table tbody tr[class] td, .app-table tbody tr[class]:hover td { background: transparent; filter: none; }
+  .app-table tbody tr.unsure { background: color-mix(in srgb, var(--unsure-soft) 70%, var(--surface)); }
+  .app-table tbody tr.applied { background: color-mix(in srgb, var(--applied-soft) 70%, var(--surface)); }
+  .app-table tbody tr.interview { background: color-mix(in srgb, var(--interview-soft) 70%, var(--surface)); }
+  .app-table tbody tr.offer { background: color-mix(in srgb, var(--green-100) 80%, var(--surface)); }
+  .app-table tbody tr.rejected { background: color-mix(in srgb, var(--rejected-soft) 55%, var(--surface)); }
+  :root[data-theme="dark"] .app-table tbody tr.offer { background: color-mix(in srgb, var(--green-900) 70%, var(--surface)); }
+}
