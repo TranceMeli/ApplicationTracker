@@ -17,7 +17,7 @@ let line
 let lastFit = ''
 
 // A pin carries the status icon on the status color (see .pin in style.css), so the status is not told by color alone.
-const STATUSES = ['planned', 'unsure', 'applied', 'interview', 'rejected', 'offer', 'withdrawn']
+const STATUSES = ['planned', 'unsure', 'applied', 'interview', 'offer', 'rejected', 'ghosted', 'withdrawn']
 const pinHtml = (status) =>
   `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${ICON_PATHS[status] ?? ICON_PATHS.planned}"/></svg>`
 

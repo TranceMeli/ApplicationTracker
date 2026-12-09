@@ -64,10 +64,10 @@ export function buildFlowCsv(rows) {
   return [header, ...rows.map((r) => [r.from, r.to, r.value, r.share])].map((row) => row.map(quote).join(';')).join('\r\n') + '\r\n'
 }
 
-// The applications behind the diagram: company, day sent (as a date, so Excel can sort it) and the type.
+// The applications behind the diagram: company, position, day sent (as a date, so Excel can sort it), the type and where it stands.
 export function buildSentCsv(rows) {
-  const header = [t('field.company'), t('stats.listDate'), t('field.kind')]
-  return [header, ...rows.map((r) => [r.company, r.date, r.kind])].map((row) => row.map(quote).join(';')).join('\r\n') + '\r\n'
+  const header = [t('field.company'), t('field.position'), t('stats.listDate'), t('field.kind'), t('stats.listOutcome')]
+  return [header, ...rows.map((r) => [r.company, r.position, r.date, r.kind, r.outcome])].map((row) => row.map(quote).join(';')).join('\r\n') + '\r\n'
 }
 
 export const downloadSentCsv = (rows) => downloadCsv(`${t('stats.listFile')}-${today()}.csv`, buildSentCsv(rows))

@@ -107,7 +107,8 @@ test.describe('documents', () => {
     await expect(page.locator('.doc-open')).toHaveText('Neuer Name.docx.pdf')
   })
 
-  test('attaches a pasted screenshot from any tab', async ({ page }) => {
+  test('attaches a pasted screenshot from any tab', async ({ page, browserName }) => {
+    test.skip(browserName === 'firefox', 'Firefox ignores the data of a ClipboardEvent that a script creates')
     const app = await api.create({ company: 'Pastefirma' })
     await page.goto('/')
     await openDetail(page, 'Pastefirma')
@@ -143,7 +144,8 @@ test.describe('documents', () => {
     await expect(page.locator('.drop-note')).toHaveCount(0)
   })
 
-  test('copies an image as an image and a pdf as its address', async ({ page, context }) => {
+  test('copies an image as an image and a pdf as its address', async ({ page, context, browserName }) => {
+    test.skip(browserName !== 'chromium', 'only Chromium has the clipboard-read and clipboard-write permissions to grant')
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     const app = await api.create({ company: 'Kopierfirma' })
     const png = makePng()

@@ -3,7 +3,7 @@
 The complete list of what the tracker can do. The short version is in the [README](../README.md); how to use the features is described in the [usage guide](USAGE.md).
 
 - Track applications with company, position, contact person, dates, status, notes and more
-- Status workflow: planned, unsure, applied, interview, rejected, offer
+- Status workflow: planned, unsure, applied, interview, offer, rejected, ghosted (no answer after weeks), withdrawn
 - Type per application, chosen from a menu in addition to the status and empty until set: "Stelle" (answer to a job posting, rose), "Initiativ" (unsolicited, teal) or "Vermittler" (through an agency or recruiter such as Ferchau, olive). Together with the status this gives combinations such as Planned - Initiativ or Applied - Stelle; there are filter chips for each type and for applications without one, a column in the table, a badge on the cards and the board, and a bulk change
 - Favorites with a star marker and a favorites filter
 - Compact toolbar: live search (company, position, contact person, email, phone, city, notes; the slash key jumps to it), status segments with counters and a Filter menu for the type, tags, favorites, due follow-ups and grouping; the active filters stay visible as chips that can be removed one by one

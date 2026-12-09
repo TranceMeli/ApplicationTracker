@@ -95,7 +95,8 @@ test.describe('inbox', () => {
     expect((await api.get(app.id)).attachments.map((a) => a.name)).toEqual(['Mein Name.pdf']) // the extension is kept
   })
 
-  test('a file pasted on the page opens the inbox, and the choice of naming is remembered', async ({ page }) => {
+  test('a file pasted on the page opens the inbox, and the choice of naming is remembered', async ({ page, browserName }) => {
+    test.skip(browserName === 'firefox', 'Firefox ignores the data of a ClipboardEvent that a script creates')
     await api.create({ company: 'Pastefirma' })
     await page.goto('/')
     const bytes = [...pdfFile().buffer]

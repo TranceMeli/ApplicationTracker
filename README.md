@@ -15,8 +15,8 @@ The project is under active development, so features and the data model may stil
   <img src="frontend/src/assets/screenshot/preview-detail.jpg" alt="Detail panel docked beside the list, with priority, status bar and tabs" width="48%">
 </p>
 <p align="center">
-  <img src="frontend/src/assets/screenshot/preview-board.jpg" alt="Board with one column per status" width="48%">
-  <img src="frontend/src/assets/screenshot/preview-stats.jpg" alt="Statistics with response rate and timeline" width="48%">
+  <img src="frontend/src/assets/screenshot/preview-board.jpg" alt="Board with one column per status, from planned to withdrawn" width="48%">
+  <img src="frontend/src/assets/screenshot/preview-stats.jpg" alt="Statistics with the path of the applications as a diagram and a table of the applications behind it, with position and where each one stands" width="48%">
 </p>
 <p align="center">
   <img src="frontend/src/assets/screenshot/preview-overview.jpg" alt="Overview with the Today panel, the number of applications per status and the next dates" width="48%">
@@ -31,13 +31,13 @@ The screenshots show fictitious demo data; companies, people and addresses are m
 
 ## Features
 
-- **Track applications** with company, position, contact person, dates, status, tags, notes and a history of every status change. The status workflow is planned, unsure, applied, interview, rejected and offer, shown by color, icon and text.
+- **Track applications** with company, position, contact person, dates, status, tags, notes and a history of every status change. The status workflow is planned, unsure, applied, interview, offer, rejected, ghosted and withdrawn, shown by color, icon and text.
 - **Today panel** with the follow-ups that are due, the next interviews and the applications that have waited more than 21 days for an answer.
 - **Documents in one place:** drop files anywhere on the page or paste them with Ctrl+V. The inbox proposes the application, the kind (cover letter, CV, certificate, complete application) and a file name such as `2026-11-17_Müller_GmbH_Anschreiben.pdf`. PDFs, images and text open in a viewer.
 - **Five pages:** an overview, the applications, a calendar of interviews, follow-ups and tasks, documents and the statistics, in a sidebar on a wide screen and a bar at the bottom on a phone, where rows become cards.
 - **Four views** (list, cards, board with drag and drop, map) with live search, filters and a result count, sortable columns, favorites, a priority, a checklist per application, a mark for positions that are no longer available, and bulk actions. Deleted entries stay in a trash for 7 days and a message offers "Undo".
 - **Saved views:** three built-in views above the filters (open, waiting for an answer, follow-up due) with their counts, and your own: save the current search and filters under a name.
-- **Statistics that lead somewhere:** the numbers show how things develop (sent compared with the 30 days before, the oldest overdue follow-up) and open the list with exactly those applications when you click them.
+- **Statistics that lead somewhere:** the numbers show how things develop (sent compared with the 30 days before, the oldest overdue follow-up) and open the list with exactly those applications when you click them. Under the diagram, a table lists every application with its position and where it stands (no answer, answered, rejection, ghosting), and it can be saved as CSV.
 - **Sankey diagram with table and export:** the path of the sent applications is also shown as a table (from, to, count, share) and can be saved as an SVG or PNG picture for a document or slide, or as a CSV file, followed by a list of the applications behind it (company, applied on, Stelle or Initiativ).
 - **Quick add:** paste the link of a job posting and the company is read from it. Forms show errors at the field, keep a draft and ask before unsaved entries are thrown away.
 - **Statistics** with the response rate, the days until an answer and a Sankey diagram from sending to the outcome.
@@ -119,7 +119,7 @@ Everything works without configuration. These variables change the defaults:
 | `API_URL` | frontend dev server | Address of the Django backend | read from `backend/.port`, otherwise `http://localhost:8000` |
 | `TRACKER_DATA_DIR` | backend | Folder for the database, the uploaded files and the backups | the `backend/` folder |
 | `TRACKER_FRONTEND_DIR` | backend | Folder of the built frontend that the backend serves at `/` | `frontend/dist` |
-| `E2E_BROWSER` | browser tests | `chromium` uses the bundled browser instead of Microsoft Edge | Microsoft Edge |
+| `E2E_BROWSER` | browser tests | `chromium`, `firefox` or `webkit` instead of Microsoft Edge | Microsoft Edge |
 | `E2E_WEB_PORT`, `E2E_API_PORT` | browser tests | Ports of the frontend and the backend started for the tests | 5190 and 8021 |
 
 ```bash
@@ -131,7 +131,7 @@ Restart the dev server after changes to `vite.config.js`. The display settings (
 
 ## Tests
 
-The tests have three layers: Django tests for the API, Vitest for the frontend logic and Playwright for the real app in the browser. They run on every push through GitHub Actions.
+The tests have three layers: Django tests for the API, Vitest for the frontend logic and Playwright for the real app in the browser (Edge, Chromium, Firefox or WebKit). They run on every push through GitHub Actions.
 
 ```bash
 cd backend && python manage.py test        # API

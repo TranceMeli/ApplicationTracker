@@ -586,6 +586,14 @@ class ChecklistPriorityAndStatusTests(TestCase):
         bulk = self.client.post(reverse("application-bulk"), {"ids": [self.application.id], "action": "status", "status": "withdrawn"}, format="json")
         self.assertEqual(bulk.data["changed"], 1)
 
+    def test_ghosted_is_a_status_and_the_import_reads_ghosting(self):
+        url = reverse("application-detail", args=[self.application.id])
+        response = self.client.patch(url, {"status": "ghosted"}, format="json")
+        self.assertEqual(response.data["status"], "ghosted")
+        self.assertEqual(response.data["events"][0]["status"], "ghosted")
+        run_import(SimpleUploadedFile("g.csv", "Unternehmen;Status\nGhost GmbH;Ghosting\n".encode("utf-8")))
+        self.assertEqual(Application.objects.get(company="Ghost GmbH").status, "ghosted")
+
     def test_the_import_reads_priority_and_the_status_zurueckgezogen(self):
         csv = "Unternehmen;Status;Priorität\nGamma GmbH;Zurückgezogen;Hoch\n".encode("utf-8")
         run_import(SimpleUploadedFile("a.csv", csv))

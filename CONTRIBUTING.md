@@ -4,7 +4,7 @@ Thanks for wanting to help. Bug reports, ideas and pull requests are welcome in 
 
 ## Set up
 
-Follow Installation and Quick start in the [README](README.md). For the tests you also need Microsoft Edge, or run `npx playwright install chromium` once and set `E2E_BROWSER=chromium`.
+Follow Installation and Quick start in the [README](README.md). For the tests you also need Microsoft Edge, or run `npx playwright install chromium` (or `firefox`, `webkit`) once and set `E2E_BROWSER` to that name.
 
 ## Making a change
 

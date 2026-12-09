@@ -223,7 +223,8 @@ test.describe('feedback and keyboard access', () => {
     await expect.poll(async () => (await api.list())[0].status).toBe('planned')
   })
 
-  test('has a skip link that is the first stop for the keyboard and moves the focus to the content', async ({ page }) => {
+  test('has a skip link that is the first stop for the keyboard and moves the focus to the content', async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', 'WebKit does not stop at links with the Tab key by default')
     await api.create({ company: 'Tastaturfirma' })
     await page.goto('/')
     await page.keyboard.press('Tab')

@@ -239,15 +239,19 @@ const short = (isoDate) => isoDate.slice(8, 10) + '.' + isoDate.slice(5, 7) + '.
           <thead>
             <tr>
               <th>{{ t('field.company') }}</th>
+              <th>{{ t('field.position') }}</th>
               <th>{{ t('stats.listDate') }}</th>
               <th>{{ t('field.kind') }}</th>
+              <th>{{ t('stats.listOutcome') }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="r in sentTable" :key="r.id">
               <td>{{ r.company }}</td>
+              <td>{{ r.position || '–' }}</td>
               <td>{{ fmt(r.date) }}</td>
               <td>{{ r.kind || '–' }}</td>
+              <td>{{ r.outcome }}</td>
             </tr>
           </tbody>
         </table>

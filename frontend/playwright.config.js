@@ -10,6 +10,8 @@ const API_PORT = Number(process.env.E2E_API_PORT ?? 8021)
 const WEB_PORT = Number(process.env.E2E_WEB_PORT ?? 5190)
 const dataDir = process.env.TRACKER_E2E_DATA ?? mkdtempSync(join(tmpdir(), 'tracker-e2e-'))
 const python = process.env.PYTHON ?? 'python'
+const BROWSER = process.env.E2E_BROWSER ?? 'edge'
+if (!['edge', 'chromium', 'firefox', 'webkit'].includes(BROWSER)) throw new Error(`E2E_BROWSER must be edge, chromium, firefox or webkit, not "${BROWSER}"`)
 
 export default defineConfig({
   testDir: 'e2e',
@@ -22,9 +24,10 @@ export default defineConfig({
     baseURL: `http://localhost:${WEB_PORT}`,
     locale: 'de-DE',
     viewport: { width: 1280, height: 900 },
-    // Microsoft Edge is used because it is on every Windows machine; set E2E_BROWSER=chromium after
-    // `npx playwright install chromium` to use the bundled one instead.
-    channel: process.env.E2E_BROWSER === 'chromium' ? undefined : 'msedge',
+    // Microsoft Edge is used by default because it is on every Windows machine. E2E_BROWSER picks another one:
+    // chromium, firefox or webkit (install it once with `npx playwright install <name>`).
+    browserName: BROWSER === 'edge' ? 'chromium' : BROWSER,
+    channel: BROWSER === 'edge' ? 'msedge' : undefined,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

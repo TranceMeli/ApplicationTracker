@@ -340,7 +340,7 @@ const viewCounts = computed(() => {
   const by = stats.value.by_status ?? {}
   return {
     all: total.value,
-    open: total.value - (by.rejected ?? 0) - (by.offer ?? 0) - (by.withdrawn ?? 0),
+    open: total.value - (by.rejected ?? 0) - (by.offer ?? 0) - (by.withdrawn ?? 0) - (by.ghosted ?? 0),
     waiting: waitingIds.value.size,
     due: due.value.length,
   }

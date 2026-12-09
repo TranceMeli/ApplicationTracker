@@ -83,6 +83,30 @@ test.describe('priority', () => {
   })
 })
 
+test.describe('status ghosted', () => {
+  test('can be chosen, is shown in fog blue and leaves the open list', async ({ page }) => {
+    const item = await api.create({ company: 'Funkstille GmbH', status: 'applied' })
+    await api.create({ company: 'Antwortet GmbH', status: 'applied' })
+    await page.goto('/')
+    await page.locator('tr', { hasText: 'Funkstille GmbH' }).locator('select.badge').selectOption('ghosted')
+    await expect.poll(async () => (await api.get(item.id)).status).toBe('ghosted')
+    await expect(page.locator('tr.ghosted')).toHaveCount(1)
+    await expect(page.getByRole('button', { name: /Ghosting 1/ })).toBeVisible()
+
+    await page.getByRole('button', { name: /^Offen/ }).click()
+    await expect(page.locator('.row-open')).toHaveText('Antwortet GmbH')
+  })
+
+  test('a rejection is red, ghosting is not', async ({ page }) => {
+    await api.create({ company: 'Absage GmbH', status: 'rejected' })
+    await api.create({ company: 'Stille GmbH', status: 'ghosted' })
+    await page.goto('/')
+    const color = (sel) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).borderTopColor)
+    expect(await color('.badge.rejected')).toBe('rgb(192, 57, 47)')
+    expect(await color('.badge.ghosted')).not.toBe('rgb(192, 57, 47)')
+  })
+})
+
 test.describe('status withdrawn', () => {
   test('can be chosen, ends the process and leaves the open list', async ({ page }) => {
     const item = await api.create({ company: 'Zurueck GmbH', status: 'applied' })

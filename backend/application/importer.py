@@ -61,6 +61,7 @@ STATUS_LABELS = {
     "interview": "interview", "gespräch": "interview", "gespraech": "interview",
     "rejected": "rejected", "absage": "rejected",
     "offer": "offer", "zusage": "offer",
+    "ghosted": "ghosted", "ghosting": "ghosted",
     "withdrawn": "withdrawn", "zurückgezogen": "withdrawn", "zurueckgezogen": "withdrawn",
 }
 CHANNEL_LABELS = {

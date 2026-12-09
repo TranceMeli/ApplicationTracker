@@ -102,18 +102,12 @@ test.describe('table', () => {
     await expect(rowOf(page, 'Acme AG')).toContainText('in 4 Tagen')
   })
 
-  test('a rejection is not shown in the red that is kept for errors and deleting', async ({ page }) => {
+  test('a rejection is shown in red', async ({ page }) => {
     await api.create({ company: 'Absage GmbH', status: 'rejected' })
     await page.goto('/')
-    const colours = await page.evaluate(() => {
-      const badge = document.querySelector('select.badge.rejected')
-      const style = getComputedStyle(badge)
-      return [style.borderTopColor, style.color, style.backgroundColor]
-    })
-    for (const colour of colours) {
-      const [r, g, b] = colour.match(/\d+/g).map(Number)
-      expect(r - Math.max(g, b), `${colour} is reddish`).toBeLessThan(30) // a neutral grey, not red
-    }
+    const border = await page.evaluate(() => getComputedStyle(document.querySelector('select.badge.rejected')).borderTopColor)
+    const [r, g, b] = border.match(/\d+/g).map(Number)
+    expect(r - Math.max(g, b), `${border} is reddish`).toBeGreaterThan(80)
   })
 
   test('an overdue follow up is a warning in amber, not an error in red', async ({ page }) => {

@@ -75,7 +75,7 @@ test.describe('sankey diagram: table and export', () => {
 })
 
 test.describe('list of the applications behind the diagram', () => {
-  test('shows company, the day it was sent and Stelle or Initiativ, newest first', async ({ page }) => {
+  test('shows company, position, the day it was sent, Stelle or Initiativ and where it stands, newest first', async ({ page }) => {
     await api.create({ company: 'Alte Stelle GmbH', status: 'applied', date: isoDay(-30), kind: 'posting' })
     await api.create({ company: 'Neue Initiative AG', status: 'interview', date: isoDay(-2), kind: 'initiative' })
     await api.create({ company: 'Noch geplant', status: 'planned', date: isoDay(-1), kind: 'posting' }) // not sent: not part of it
@@ -85,12 +85,12 @@ test.describe('list of the applications behind the diagram', () => {
 
     await expect(page.getByRole('heading', { name: 'Bewerbungen im Diagramm (3)' })).toBeVisible()
     const table = page.locator('table.sent-table')
-    await expect(table.locator('thead th')).toHaveText(['Unternehmen', 'Beworben am', 'Art'])
+    await expect(table.locator('thead th')).toHaveText(['Unternehmen', 'Stelle', 'Beworben am', 'Art', 'Stand'])
     const lines = await table.locator('tbody tr').allInnerTexts()
     expect(lines.map((l) => l.split('\t').filter(Boolean))).toEqual([
-      ['Neue Initiative AG', expect.stringMatching(/^\d+\.\d+\.\d{4}$/), 'Initiativ'],
-      ['Ohne Art', expect.stringMatching(/^\d+\.\d+\.\d{4}$/), '–'],
-      ['Alte Stelle GmbH', expect.stringMatching(/^\d+\.\d+\.\d{4}$/), 'Stelle'],
+      ['Neue Initiative AG', '–', expect.stringMatching(/^\d+\.\d+\.\d{4}$/), 'Initiativ', 'Gespräch'],
+      ['Ohne Art', '–', expect.stringMatching(/^\d+\.\d+\.\d{4}$/), '–', 'Absage'],
+      ['Alte Stelle GmbH', '–', expect.stringMatching(/^\d+\.\d+\.\d{4}$/), 'Stelle', 'Keine Antwort'],
     ])
     await expect(table).not.toContainText('Noch geplant')
   })
@@ -105,6 +105,6 @@ test.describe('list of the applications behind the diagram', () => {
     expect(file.suggestedFilename()).toBe(`bewerbungen-im-diagramm-${isoDay()}.csv`)
     const text = readFileSync(await file.path(), 'utf8')
     expect(text.charCodeAt(0)).toBe(0xfeff)
-    expect(text.slice(1).trim().split('\r\n')).toEqual(['Unternehmen;Beworben am;Art', 'Müller GmbH;2026-11-05;Stelle'])
+    expect(text.slice(1).trim().split('\r\n')).toEqual(['Unternehmen;Stelle;Beworben am;Art;Stand', 'Müller GmbH;;2026-11-05;Stelle;Keine Antwort'])
   })
 })

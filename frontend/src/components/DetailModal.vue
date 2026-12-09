@@ -110,7 +110,7 @@ const nextDate = computed(() => {
   if (item.follow_up && item.status === 'applied') {
     return { text: t('detail.followUp', { date: fmt(item.follow_up) }), due: isDue(item) }
   }
-  if (item.interview_date && item.interview_date >= today() && !['rejected', 'withdrawn'].includes(item.status)) {
+  if (item.interview_date && item.interview_date >= today() && !['rejected', 'ghosted', 'withdrawn'].includes(item.status)) {
     return { text: t('detail.interviewOn', { date: fmt(item.interview_date) }), due: false }
   }
   return null
@@ -142,7 +142,7 @@ const steps = computed(() => {
   const { status, interview_date: interview } = props.item
   let keys = STEPS
   if (status === 'unsure') keys = ['unsure', ...STEPS]
-  else if (status === 'rejected' || status === 'withdrawn') keys = ['planned', 'applied', ...(interview ? ['interview'] : []), status]
+  else if (['rejected', 'ghosted', 'withdrawn'].includes(status)) keys = ['planned', 'applied', ...(interview ? ['interview'] : []), status]
   const current = keys.indexOf(status)
   return keys.map((key, i) => {
     const state = i < current ? 'done' : i === current ? 'now' : 'todo'

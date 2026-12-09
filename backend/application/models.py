@@ -19,6 +19,7 @@ class Application(models.Model):
         INTERVIEW = "interview", "Gespräch"
         REJECTED = "rejected", "Absage"
         OFFER = "offer", "Zusage"
+        GHOSTED = "ghosted", "Ghosting"  # the company never answered, even after weeks
         WITHDRAWN = "withdrawn", "Zurückgezogen"  # the applicant took the application back
 
     class Priority(models.TextChoices):

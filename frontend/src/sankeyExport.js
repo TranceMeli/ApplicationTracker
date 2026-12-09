@@ -5,7 +5,7 @@ import { H, NODE_W, W, computeSankey } from './sankeyLayout'
 export const EXPORT_COLORS = {
   '--applied': '#2166C4',
   '--faint': '#5B626A',
-  '--rejected': '#2E3338',
+  '--rejected': '#C0392F',
   '--interview': '#B06C00',
   '--offer': '#2A7A39',
   '--planned': '#7B828A',
