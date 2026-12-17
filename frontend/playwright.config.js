@@ -19,7 +19,13 @@ export default defineConfig({
   workers: 1,
   fullyParallel: false,
   retries: 0,
-  reporter: [['list']],
+  // The extra reporter writes the results for the Allure dashboard, one folder per browser (see TESTING.md).
+  // The list reporter stays, and in CI the github reporter shows the failures as annotations.
+  reporter: [
+    ['list'],
+    ...(process.env.GITHUB_ACTIONS ? [['github']] : []),
+    ['allure-playwright', { resultsDir: `../allure-results/browser-${BROWSER}`, detail: true }],
+  ],
   use: {
     baseURL: `http://localhost:${WEB_PORT}`,
     locale: 'de-DE',

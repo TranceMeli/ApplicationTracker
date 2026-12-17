@@ -1,0 +1,5 @@
+# Only needed to write the results for the Allure dashboard, not to run or test the app.
+-r requirements.txt
+pytest>=8
+pytest-django>=4.9
+allure-pytest>=2.15

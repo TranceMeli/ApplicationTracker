@@ -44,3 +44,9 @@ desktop.ini
 frontend/test-results/
 frontend/playwright-report/
 dist-package/
+
+# Allure (generated, never commit)
+allure-results/
+allure-report/
+allure-history/
+site/

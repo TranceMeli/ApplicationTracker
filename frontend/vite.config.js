@@ -18,7 +18,12 @@ const backend = backendUrl()
 
 export default defineConfig({
   plugins: [vue()],
-  test: { environment: 'jsdom', include: ['tests/**/*.test.js'] },
+  test: {
+    environment: 'jsdom',
+    include: ['tests/**/*.test.js'],
+    // The results for the Allure dashboard are written next to the normal output (see TESTING.md, "Allure dashboard").
+    reporters: ['default', ['allure-vitest/reporter', { resultsDir: '../allure-results/frontend' }]],
+  },
   server: {
     proxy: {
       '/api': backend,
