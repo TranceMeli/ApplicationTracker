@@ -141,11 +141,37 @@ On a Windows machine with all three installed, the whole suite took about 3 to 9
 
 The build of the package checks itself: `python packaging/build_windows.py --smoke` unpacks nothing and installs nothing on your computer, it assembles the folder in a temporary directory, starts the program of that folder with its own Python and a temporary data folder, and fails when the page or the API do not answer. The `Release` workflow on GitHub runs it before every release. It does not test the interface of the package, which is the same one the browser tests cover.
 
+## Allure dashboard
+
+After every push to `main` GitHub Actions builds a dashboard from the results of all three layers and publishes it on GitHub Pages: **https://trancemeli.github.io/ApplicationTracker/**. The start page shows the numbers at a glance (tests per layer, pass rate, time, the browser matrix, the trend of the last 20 runs, the failing and the slowest tests). The link "Full report" opens the complete Allure report with every suite, test case, error message, screenshot and trace.
+
+How it is put together:
+
+1. **Results.** Each layer writes Allure results next to its normal output, into its own folder below `allure-results/` in the project root: `backend/` (pytest with `allure-pytest`, the same `TestCase` classes), `frontend/` (the `allure-vitest` reporter in `vite.config.js`) and `browser-<browser>/` (the `allure-playwright` reporter in `playwright.config.js`). The normal commands (`python manage.py test`, `npm test`, `npm run test:e2e`) work as before.
+2. **Labels.** `scripts/report.mjs collect` gives every result the label `parentSuite` (Backend, Frontend-Logik or Browser), the browser tests also `browser`, and writes `environment.properties` (system, versions, commit, branch).
+3. **Report.** `allurerc.mjs` configures Allure 3 (Awesome report, history of the last 20 runs in `allure-history/`). `scripts/dashboard-data.mjs` reads the built report and writes the numbers for `dashboard/index.html`, a single file without libraries. Nothing on the page is typed in by hand.
+4. **Publishing.** `.github/workflows/tests.yml` uploads the results of every job as an artifact. `.github/workflows/report.yml` runs after it for pushes to `main`, builds the report and deploys the folder `site/` (start page and `report/`). Pull requests are not published, their results stay as artifacts of the run.
+
+Build it on your computer (the folders `allure-results/`, `allure-report/`, `allure-history/` and `site/` are not committed):
+
+```bash
+cd backend && pip install -r requirements-dev.txt && python -m pytest --alluredir=../allure-results/backend
+cd ../frontend && npm test
+cd frontend && npm run test:e2e   # writes allure-results/browser-edge (E2E_BROWSER changes the name)
+cd frontend && npm run report     # collects, builds allure-report/ and site/
+cd frontend && npm run report:open
+```
+
+Run `npm run report:clean` first when you want a report of one run only: the reporters add to `allure-results/` and do not remove the results of earlier runs. The page `site/index.html` reads `data.js` next to it, so open `site/` through a web server (`npx serve site`) or push it to Pages, some browsers refuse to load `report/` from `file://`.
+
+**Setting up GitHub Pages once:** in the repository settings, under "Pages", choose "GitHub Actions" as the source. Without it the `Test dashboard` workflow builds the report but cannot publish it.
+
 ## Writing new tests
 
 - **A new backend rule or endpoint:** add a method to a fitting class in `tests.py` (or a new `TestCase`). Name it after the behaviour, for example `test_bulk_kind_change_sets_and_clears`.
 - **A new helper function in `frontend/src`:** add `frontend/tests/<name>.test.js` and import the function directly. If the module reads the browser storage when it loads, import it fresh as `fields.test.js` does (`vi.resetModules()` and a dynamic `import`).
 - **A new screen or interaction:** add a test to the matching `e2e/*.spec.js`, create the data with `api.create`, and prefer roles and visible texts (`getByRole`, `getByText`) over CSS classes. Use `expect.poll(...)` against the API when something is saved in the background.
+- **Labels for the dashboard:** a test appears in the dashboard without any change. To add more detail, use the Allure functions of the adapters, for example `import * as allure from 'allure-js-commons'` in Vitest or Playwright (`await allure.feature('History')`), or `allure.dynamic.feature("History")` with `import allure` in a backend test (see [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)).
 - **A bug fix:** write the test first, see it fail, then fix. The `.ics` line folding is an example: the test with 200 umlauts failed, and the fix in `calendar.js` made it pass.
 
 ## What is not covered

@@ -156,3 +156,12 @@ To add a new field:
 4. Optionally add column aliases to `FIELD_ALIASES` in `backend/application/importer.py` so the field is recognized during import.
 
 The table, form, detail view, field settings dialog and the CSV export pick it up automatically. A new language is added as another block in `i18n.js`.
+
+## Tests in the dashboard
+
+Every test shows up in the [test dashboard](https://trancemeli.github.io/ApplicationTracker/) without a change; its layer (Backend, Frontend-Logik, Browser) and in the browser tests its browser are added by `scripts/report.mjs`. Extra labels are optional and help when you group or filter in the Allure report:
+
+- **Vitest and Playwright:** `import * as allure from 'allure-js-commons'`, then `await allure.feature('History')` or `await allure.story('Delete a note')` inside the test.
+- **Backend:** `import allure` (package `allure-pytest`, installed with `backend/requirements-dev.txt`), then `allure.dynamic.feature('History')` inside the test method. The tests stay plain `TestCase` classes and still run with `python manage.py test`.
+
+How the results are collected and published is described in [TESTING.md](../TESTING.md#allure-dashboard).

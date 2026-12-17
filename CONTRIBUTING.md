@@ -19,7 +19,7 @@ Follow Installation and Quick start in the [README](README.md). For the tests yo
    cd frontend && npm run test:e2e
    ```
 
-5. Open a pull request that says what changed and why. GitHub Actions runs the same tests and has to be green.
+5. Open a pull request that says what changed and why. GitHub Actions runs the same tests and has to be green. New tests appear in the [test dashboard](https://trancemeli.github.io/ApplicationTracker/) by themselves after the merge, nothing has to be registered ([TESTING.md](TESTING.md#allure-dashboard)).
 
 ## Conventions
 

@@ -5,10 +5,17 @@
 ![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=white)
 ![Vue.js](https://img.shields.io/badge/Vue.js-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+[![Tests](https://github.com/TranceMeli/ApplicationTracker/actions/workflows/tests.yml/badge.svg)](https://github.com/TranceMeli/ApplicationTracker/actions/workflows/tests.yml)
+[![Test dashboard](https://img.shields.io/badge/Test%20dashboard-Allure-C6E03B?style=flat&labelColor=1F2328)](https://trancemeli.github.io/ApplicationTracker/)
 
 A web app for people who apply for jobs: it keeps every application from the first contact to the final answer in one place, with the status, the dates to remember and the documents you sent. It runs on your own computer and stores everything locally. The backend is a Django REST API with a SQLite database, the frontend is a Vue 3 single-page app built with Vite.
 
 The project is under active development, so features and the data model may still change. The app has no login and is meant for local use (see [Security](docs/API.md#notes)).
+
+<p align="center">
+  <a href="https://trancemeli.github.io/ApplicationTracker/"><img src="frontend/src/assets/screenshot/dashboard.jpg" alt="The test dashboard: the tests in three levels (backend, frontend logic, browser), the browser matrix for Chromium, Firefox and WebKit" width="96%"></a>
+  <br><sub>The <a href="https://trancemeli.github.io/ApplicationTracker/">test dashboard</a> is rebuilt after every push to main (<a href="TESTING.md#allure-dashboard">how</a>).</sub>
+</p>
 
 <p align="center">
   <img src="frontend/src/assets/screenshot/preview-list.jpg" alt="Applications as a list, every row shaded in the color of its status, with the sidebar, the Today panel and filters" width="48%">
