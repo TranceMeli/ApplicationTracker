@@ -1,0 +1,62 @@
+name: Test dashboard
+
+# Builds the Allure report and the start page after the tests of a push to main, and publishes both on GitHub Pages.
+# Pull requests are not published: their results stay as artifacts of the "Tests" workflow.
+on:
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  report:
+    name: Build and publish
+    if: github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      REPORT_SHA: ${{ github.event.workflow_run.head_sha }}
+      REPORT_BRANCH: ${{ github.event.workflow_run.head_branch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: allure-results-*
+          path: allure-results
+          merge-multiple: true
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      # The history of the last runs lives in the cache, a new entry is saved after every run.
+      - uses: actions/cache@v4
+        with:
+          path: allure-history
+          key: allure-history-${{ github.event.workflow_run.id }}
+          restore-keys: allure-history-
+      - run: node scripts/report.mjs build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
