@@ -243,6 +243,162 @@
     target.appendChild(s)
   }
 
+
+  // ---------- more charts ----------
+  var MONO = 'ui-monospace, Consolas, monospace'
+  // Generic horizontal bars: rows of {label, value, text, color, href}.
+  function hbars(target, rows, aria, labelW) {
+    target.textContent = ''
+    if (!rows.length) { target.appendChild(el('p', { class: 'empty' }, 'No data.')); return }
+    var max = Math.max.apply(null, rows.map(function (r) { return r.value })) || 1
+    var W = 720, left = labelW || 190, right = 100, rowH = 28, H = rows.length * rowH + 8
+    var s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria })
+    rows.forEach(function (r, i) {
+      var y = 4 + i * rowH
+      var name = r.label.length > 26 ? r.label.slice(0, 25) + '…' : r.label
+      s.appendChild(svg('text', { x: 0, y: y + 18, fill: css('--ink'), 'font-size': 13, 'font-family': MONO }, name))
+      var w = Math.max(2, (r.value / max) * (W - left - right))
+      var b = svg('rect', { x: left, y: y + 3, width: w, height: 18, fill: r.color ? colorOf(r.color) : css('--ink'), opacity: r.color ? 1 : 0.82 })
+      b.appendChild(svg('title', {}, r.label + ': ' + r.text))
+      s.appendChild(b)
+      s.appendChild(svg('text', { x: left + w + 8, y: y + 18, fill: css('--mid'), 'font-size': 13, 'font-family': MONO }, r.text))
+    })
+    target.appendChild(s)
+  }
+
+  // How long do the tests take? Counts per time bucket.
+  function histogram(target, tests) {
+    var buckets = [['< 10 ms', 10], ['< 100 ms', 100], ['< 1 s', 1000], ['< 5 s', 5000], ['< 30 s', 30000], ['30 s +', Infinity]]
+    var counts = buckets.map(function () { return 0 })
+    tests.forEach(function (t) { for (var i = 0; i < buckets.length; i++) if (t.duration < buckets[i][1]) { counts[i]++; break } })
+    target.textContent = ''
+    var max = Math.max.apply(null, counts.concat([1])), W = 720, H = 200, B = 30, T0 = 22, bw = (W - 20) / buckets.length
+    var s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Number of tests per duration: ' + buckets.map(function (b, i) { return counts[i] + ' ' + b[0] }).join(', ') })
+    buckets.forEach(function (b, i) {
+      var h = (counts[i] / max) * (H - B - T0), x = 10 + i * bw
+      var r = svg('rect', { x: x + 8, y: H - B - h, width: bw - 16, height: h, fill: css('--ink'), opacity: 0.82 })
+      r.appendChild(svg('title', {}, counts[i] + ' tests ' + b[0]))
+      s.appendChild(r)
+      s.appendChild(svg('text', { x: x + bw / 2, y: H - B - h - 6, 'text-anchor': 'middle', fill: css('--ink'), 'font-size': 13, 'font-family': MONO }, String(counts[i])))
+      s.appendChild(svg('text', { x: x + bw / 2, y: H - 10, 'text-anchor': 'middle', fill: css('--mid'), 'font-size': 12 }, b[0]))
+    })
+    s.appendChild(svg('line', { x1: 10, x2: W - 10, y1: H - B, y2: H - B, stroke: css('--line') }))
+    target.appendChild(s)
+  }
+
+  // One square per test, one row per group. Colour is the result, a skipped test also shows a dash.
+  function strips(target, groups, aria) {
+    target.textContent = ''
+    var sq = 12, gap = 3, left = 190, W = 720, perRow = Math.floor((W - left) / (sq + gap))
+    var rows = groups.map(function (g) { return Math.max(1, Math.ceil(g.tests.length / perRow)) })
+    var H = rows.reduce(function (a, n) { return a + n * (sq + gap) + 10 }, 4)
+    var s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria })
+    var y = 4
+    groups.forEach(function (g, gi) {
+      s.appendChild(svg('text', { x: 0, y: y + 11, fill: css('--ink'), 'font-size': 12, 'font-family': MONO }, g.name.length > 24 ? g.name.slice(0, 23) + '…' : g.name))
+      g.tests.forEach(function (t, i) {
+        var x = left + (i % perRow) * (sq + gap), yy = y + Math.floor(i / perRow) * (sq + gap)
+        var key = t.status === 'passed' ? 'passed' : t.status === 'skipped' ? 'skipped' : t.status === 'failed' ? 'failed' : 'broken'
+        var r = svg('rect', { x: x, y: yy, width: sq, height: sq, fill: colorOf(key) })
+        r.appendChild(svg('title', {}, t.name + ' · ' + t.status))
+        s.appendChild(r)
+        if (key === 'skipped') s.appendChild(svg('line', { x1: x + 3, x2: x + sq - 3, y1: yy + sq / 2, y2: yy + sq / 2, stroke: css('--surface'), 'stroke-width': 2 }))
+        if (key === 'failed' || key === 'broken') s.appendChild(svg('text', { x: x + sq / 2, y: yy + 10, 'text-anchor': 'middle', fill: '#fff', 'font-size': 10, 'font-weight': 700 }, '!'))
+      })
+      y += rows[gi] * (sq + gap) + 10
+    })
+    target.appendChild(s)
+  }
+
+  // Heat map: spec file × browser, colour by the share of passed tests, text with the numbers.
+  function heatmap(target, files, fileNames, names) {
+    target.textContent = ''
+    var left = 190, cw = 150, rh = 30, W = left + names.length * cw + 10, H = 34 + fileNames.length * rh
+    var s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Heat map of passed tests per spec file and browser' })
+    names.forEach(function (n, j) { s.appendChild(svg('text', { x: left + j * cw + cw / 2, y: 20, 'text-anchor': 'middle', fill: css('--ink'), 'font-size': 13, 'font-weight': 700 }, n)) })
+    fileNames.forEach(function (f, i) {
+      var y = 30 + i * rh
+      s.appendChild(svg('text', { x: 0, y: y + 19, fill: css('--ink'), 'font-size': 12, 'font-family': MONO }, f))
+      names.forEach(function (n, j) {
+        var list = files[f].map(function (r) { return r.results[n] }).filter(Boolean)
+        var passed = list.filter(function (x) { return x.status === 'passed' }).length
+        var skipped = list.filter(function (x) { return x.status === 'skipped' }).length
+        var bad = list.length - passed - skipped
+        var key = bad ? 'failed' : skipped ? 'skipped' : list.length ? 'passed' : null
+        var x = left + j * cw
+        var r = svg('rect', { x: x + 2, y: y + 2, width: cw - 4, height: rh - 4, fill: key ? colorOf(key) : css('--line'), opacity: key === 'passed' ? 0.9 : 1 })
+        r.appendChild(svg('title', {}, f + ' in ' + n + ': ' + passed + ' of ' + list.length + ' passed' + (skipped ? ', ' + skipped + ' skipped' : '') + (bad ? ', ' + bad + ' failed' : '')))
+        s.appendChild(r)
+        s.appendChild(svg('text', { x: x + cw / 2, y: y + 20, 'text-anchor': 'middle', fill: key ? '#fff' : css('--mid'), 'font-size': 13, 'font-family': MONO, 'font-weight': 700 }, list.length ? (bad ? '✗ ' : skipped ? '– ' : '✓ ') + passed + '/' + list.length : 'not run'))
+      })
+    })
+    target.appendChild(s)
+  }
+
+  // Time per spec file, side by side for every browser.
+  function groupedBars(target, files, fileNames, names) {
+    target.textContent = ''
+    var left = 190, W = 720, right = 90, bh = 12, rowH = names.length * (bh + 2) + 12
+    var rows = fileNames.map(function (f) {
+      var per = names.map(function (n) { return files[f].reduce(function (a, r) { return a + (r.results[n] ? r.results[n].duration : 0) }, 0) })
+      var ran = names.map(function (n) { return files[f].some(function (r) { return r.results[n] }) })
+      return { f: f, per: per, ran: ran, total: per.reduce(function (a, b) { return a + b }, 0) }
+    }).sort(function (a, b) { return b.total - a.total }).slice(0, 10)
+    var max = Math.max.apply(null, rows.map(function (r) { return Math.max.apply(null, r.per) }).concat([1]))
+    var shades = [1, 0.62, 0.32]
+    var H = rows.length * rowH + 30
+    var s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Time per spec file in every browser, the 10 slowest files' })
+    rows.forEach(function (r, i) {
+      var y = 4 + i * rowH
+      s.appendChild(svg('text', { x: 0, y: y + 14, fill: css('--ink'), 'font-size': 12, 'font-family': MONO }, r.f))
+      r.per.forEach(function (v, j) {
+        if (!r.ran[j]) return
+        var w = Math.max(1, (v / max) * (W - left - right))
+        var b = svg('rect', { x: left, y: y + j * (bh + 2), width: w, height: bh, fill: css('--ink'), opacity: shades[j % 3] })
+        b.appendChild(svg('title', {}, r.f + ' in ' + names[j] + ': ' + dur(v)))
+        s.appendChild(b)
+        s.appendChild(svg('text', { x: left + w + 6, y: y + j * (bh + 2) + 10, fill: css('--mid'), 'font-size': 11, 'font-family': MONO }, dur(v)))
+      })
+    })
+    names.forEach(function (n, j) {
+      var x = left + j * 110, y = H - 10
+      s.appendChild(svg('rect', { x: x, y: y - 10, width: 12, height: 12, fill: css('--ink'), opacity: shades[j % 3] }))
+      s.appendChild(svg('text', { x: x + 18, y: y, fill: css('--ink'), 'font-size': 12 }, n))
+    })
+    target.appendChild(s)
+  }
+
+  // One column per run, stacked by result.
+  function runColumns(target, tip, runs) {
+    target.textContent = ''
+    if (runs.length < 2) { target.appendChild(el('p', { class: 'empty' }, 'Columns appear after the second run.')); return }
+    var W = 720, H = 220, L = 56, B = 34, T0 = 14, max = Math.max.apply(null, runs.map(function (r) { return r.total })) * 1.08
+    var bw = (W - L - 10) / runs.length
+    var s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Results of the last ' + runs.length + ' runs' })
+    ;[0, 0.5, 1].forEach(function (g) {
+      var yy = T0 + (1 - g) * (H - B - T0)
+      s.appendChild(svg('line', { x1: L, x2: W - 10, y1: yy, y2: yy, stroke: css('--line') }))
+      s.appendChild(svg('text', { x: L - 8, y: yy + 4, fill: css('--mid'), 'font-size': 12, 'text-anchor': 'end' }, String(Math.round(g * max))))
+    })
+    runs.forEach(function (r, i) {
+      var other = Math.max(0, r.total - r.passed - (r.skipped || 0))
+      var parts = [['failed', other], ['skipped', r.skipped || 0], ['passed', r.passed]]
+      var y = H - B, x = L + i * bw + 3
+      var text = when(r.time) + ' · ' + r.passed + ' passed, ' + (r.skipped || 0) + ' skipped, ' + other + ' failed'
+      var g = svg('g', { tabindex: 0, role: 'img', 'aria-label': text })
+      parts.forEach(function (p) {
+        var h = (p[1] / max) * (H - B - T0); if (!h) return
+        y -= h; g.appendChild(svg('rect', { x: x, y: y, width: Math.max(2, bw - 6), height: h, fill: colorOf(p[0]) }))
+      })
+      var show = function () { tip.textContent = text }
+      g.addEventListener('mouseenter', show); g.addEventListener('focus', show)
+      s.appendChild(g)
+    })
+    target.appendChild(s)
+  }
+
+  function flat(groups) { return groups.reduce(function (a, g) { return a.concat(g.tests) }, []) }
+
   // ---------- lists of tests ----------
   function testLists(target, groups, anchorPrefix, withBrowser) {
     target.textContent = ''
@@ -400,6 +556,9 @@
         var l = data.layers[LAYERS[i].name]; h.textContent = ''; h.appendChild(ring(l, 76))
       })
       distribution(document.getElementById('dist')); legend(document.getElementById('legend'))
+      hbars(document.getElementById('share'), LAYERS.filter(function (l) { return data.layers[l.name] }).map(function (l) { return { label: l.name, value: data.layers[l.name].duration, text: dur(data.layers[l.name].duration) + ' · ' + pct(data.layers[l.name].duration, LAYERS.reduce(function (a, x) { return a + (data.layers[x.name] ? data.layers[x.name].duration : 0) }, 0)) } }), 'Share of the test time per level', 130)
+      hbars(document.getElementById('fast'), data.slowest.map(function (t) { return { label: t.name, value: t.duration, text: dur(t.duration) } }), 'The slowest tests', 330)
+      runColumns(document.getElementById('runcols'), tip, data.trend)
       lineChart(document.getElementById('trend'), tip, data.trend, { title: 'Pass rate', color: '--pass', min: 0, max: 1, value: function (r) { return r.rate }, axis: function (v) { return Math.round(v * 100) + ' %' }, read: function (r) { return r.total + ' tests · ' + pct(r.passed, r.total) + ' passed' } })
     }
     redraw()
@@ -436,6 +595,11 @@
       tiles(document.getElementById('tiles'), groups, anchor)
       legend(document.getElementById('legend'))
       durationBars(document.getElementById('bars'), groups, 10)
+      var all = flat(groups)
+      histogram(document.getElementById('hist'), all)
+      hbars(document.getElementById('slow'), all.slice().sort(function (a, b) { return b.duration - a.duration }).slice(0, 10).map(function (t) { return { label: t.name + (t.browser ? ' [' + t.browser + ']' : ''), value: t.duration, text: dur(t.duration) } }), 'The 10 slowest tests', 330)
+      hbars(document.getElementById('count'), groups.slice().sort(function (a, b) { return b.total - a.total }).slice(0, 12).map(function (g) { return { label: g.name, value: g.total, text: g.total + ' tests', color: g.failed ? 'failed' : g.broken ? 'broken' : 'passed' } }), 'Tests per group, the 12 largest')
+      strips(document.getElementById('strips'), groups, 'Every test as a square, grouped by ' + layer.unit)
     }
     redraw(); openTarget(); window.addEventListener('hashchange', openTarget)
   }
@@ -447,14 +611,14 @@
     var names = Object.keys(data.browsers).sort()
     var rows = data.compare
     var differs = rows.filter(function (r) {
-      var states = names.map(function (n) { return r.results[n] ? r.results[n].status : 'missing' })
+      var states = names.filter(function (n) { return r.results[n] }).map(function (n) { return r.results[n].status })
       return states.some(function (s) { return s !== states[0] })
     })
     var hero = document.getElementById('cmpstats')
     var stats = el('div', { class: 'stats' })
     statCard(stats, String(rows.length), 'browser tests (one row each)')
     statCard(stats, String(names.length), 'browsers: ' + names.join(', '))
-    statCard(stats, String(differs.length), 'tests with a different result per browser')
+    statCard(stats, String(differs.length), 'tests with a different result in the browsers that ran them')
     hero.appendChild(stats)
 
     // per file: one cell per browser with the number of passed tests
@@ -506,6 +670,19 @@
       d.appendChild(ulx); lists.appendChild(d)
     })
     var sk = document.getElementById('skipped'); skippedList(sk)
+    redraw = (function (prev) { return function () {
+      prev()
+      heatmap(document.getElementById('heat'), files, fileNames, names)
+      groupedBars(document.getElementById('gbars'), files, fileNames, names)
+      var bs = document.getElementById('bstrips'); bs.textContent = ''
+      names.forEach(function (n) {
+        bs.appendChild(el('h4', { style: 'margin:.75rem 0 .25rem' }, n))
+        var host = el('div', { class: 'chart', tabindex: '0', role: 'region', 'aria-label': n + ', scrollable' }); bs.appendChild(host)
+        var gs = fileNames.map(function (f) { return { name: f, tests: files[f].filter(function (r) { return r.results[n] }).map(function (r) { return { name: r.name, status: r.results[n].status } }) } })
+        strips(host, gs, 'Every test in ' + n + ' as a square, per spec file')
+      })
+    } })(redraw)
+    redraw()
     openTarget()
   }
   function chip(r, browser) {
@@ -534,6 +711,7 @@
     table.appendChild(tbody)
     var wrap = el('div', { class: 'table-wrap', tabindex: '0', role: 'region', 'aria-label': 'The last runs, scrollable' }); wrap.appendChild(table); document.getElementById('runs').appendChild(wrap)
     redraw = function () {
+      runColumns(document.getElementById('c-cols'), tip, runs)
       lineChart(document.getElementById('c-count'), tip, runs, { title: 'Number of tests', color: '--ink', value: function (r) { return r.total }, axis: function (v) { return String(Math.round(v)) }, read: function (r) { return r.total + ' tests' } })
       lineChart(document.getElementById('c-rate'), tip, runs, { title: 'Pass rate', color: '--pass', min: 0, max: 1, value: function (r) { return r.rate }, axis: function (v) { return Math.round(v * 100) + ' %' }, read: function (r) { return pct(r.passed, r.total) + ' passed' } })
       lineChart(document.getElementById('c-time'), tip, runs, { title: 'Time of a run', color: '--skip', value: function (r) { return (r.duration || 0) / 1000 }, axis: function (v) { return Math.round(v) + ' s' }, read: function (r) { return dur(r.duration || 0) } })

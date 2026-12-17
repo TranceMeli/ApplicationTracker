@@ -35,12 +35,36 @@
   </section>
 
 
+
+  <section aria-labelledby="h-hist">
+    <h2 id="h-hist">How long tests take</h2>
+    <div class="chart" id="hist" tabindex="0" role="region" aria-label="Number of tests per duration, scrollable"></div>
+  </section>
+  <section aria-labelledby="h-slow">
+    <h2 id="h-slow">The slowest tests</h2>
+    <div class="chart" id="slow" tabindex="0" role="region" aria-label="The 10 slowest tests, scrollable"></div>
+  </section>
+  <section aria-labelledby="h-count">
+    <h2 id="h-count">Tests per group</h2>
+    <div class="chart" id="count" tabindex="0" role="region" aria-label="Tests per group, scrollable"></div>
+  </section>
+  <section aria-labelledby="h-strips">
+    <h2 id="h-strips">Every test at a glance</h2>
+    <div class="chart" id="strips" tabindex="0" role="region" aria-label="Every test as a square, scrollable"></div>
+  </section>
+
   <section aria-labelledby="h-cmp">
     <h2 id="h-cmp">Compare the browsers</h2>
     <div id="cmpstats"></div>
     <h3 style="margin-top:1rem">Different result per browser</h3>
     <div id="differs"></div>
     <div id="skipped"></div>
+    <h3 style="margin-top:1.5rem">Heat map, spec file by browser</h3>
+    <div class="chart" id="heat" tabindex="0" role="region" aria-label="Heat map, scrollable"></div>
+    <h3 style="margin-top:1.5rem">Time per spec file in every browser</h3>
+    <div class="chart" id="gbars" tabindex="0" role="region" aria-label="Time per spec file and browser, scrollable"></div>
+    <h3 style="margin-top:1.5rem">Every test per browser</h3>
+    <div id="bstrips"></div>
     <h3 style="margin-top:1.5rem">Result per spec file</h3>
     <div id="matrix"></div>
     <h3 style="margin-top:1.5rem">Every test in every browser</h3>
