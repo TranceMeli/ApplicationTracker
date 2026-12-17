@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bewerbungs Tracker, Testreport</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+:root {
+  --bg: #F6F6F3; --surface: #FFFFFF; --ink: #1F2328; --mid: #434950; --line: #DDDEDA; --accent: #C6E03B; --accent-ink: #1F2A0A;
+  --pass: #2A7A39; --fail: #C0392F; --broken: #7352B0; --skip: #4F7F91; --skip-ink: #3F6B7C; --focus: #1F2328;
+  --font: system-ui, 'Segoe UI Variable Text', 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --bg: #14171A; --surface: #1F2328; --ink: #F6F6F3; --mid: #C3C7CC; --line: #434950;
+  --pass: #3A9A4A; --fail: #D6453D; --broken: #8F6BC4; --skip: #7FB0C2; --skip-ink: #7FB0C2; --focus: #C6E03B;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--font); }
+a { color: var(--ink); text-underline-offset: .2em; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.skip { position: absolute; left: -999px; top: 0; background: var(--accent); color: var(--accent-ink); padding: .5rem 1rem; }
+.skip:focus { left: 0; z-index: 10; }
+header.top { background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar { max-width: 72rem; margin: 0 auto; padding: .75rem 1rem; display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; }
+.brand { display: flex; align-items: center; gap: .6rem; font-size: 18px; font-weight: 700; }
+.brand img { width: 28px; height: 28px; display: block; }
+nav.links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-left: auto; align-items: center; font-size: 14px; }
+button { font: inherit; font-size: 14px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 0; padding: .35rem .8rem; cursor: pointer; }
+button:hover { border-color: var(--ink); }
+main { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+h1 { font-size: 28px; margin: 0 0 .25rem; line-height: 1.2; }
+h2 { font-size: 22px; margin: 2.25rem 0 .75rem; line-height: 1.2; }
+h3 { font-size: 18px; margin: 0; }
+.meta { color: var(--mid); font-size: 14px; margin: 0; }
+.mono { font-family: var(--mono); }
+.panel { background: var(--surface); border: 1px solid var(--line); padding: 1rem 1.25rem; }
+.hero { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); align-items: stretch; margin-top: 1rem; }
+.stat { background: var(--surface); border: 1px solid var(--line); padding: 1rem 1.25rem; }
+.stat .num { font: 700 28px/1.1 var(--mono); white-space: nowrap; }
+.stat .lab { color: var(--mid); font-size: 14px; }
+.verdict { grid-column: 1 / -1; border-left: 6px solid var(--pass); font-size: 18px; font-weight: 700; display: flex; gap: .6rem; align-items: center; }
+.verdict.bad { border-left-color: var(--fail); }
+.cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--line); padding: 1rem 1.25rem; }
+.card .big { font: 700 28px/1.1 var(--mono); margin: .4rem 0; }
+.card .tool { color: var(--mid); font-size: 14px; margin: 0 0 .5rem; }
+dl.counts { display: grid; grid-template-columns: auto auto; gap: .1rem 1rem; justify-content: start; margin: 0; font-size: 14px; }
+dl.counts dt { color: var(--mid); } dl.counts dd { margin: 0; font-family: var(--mono); }
+.c-pass { color: var(--pass); } .c-fail { color: var(--fail); } .c-broken { color: var(--broken); } .c-skip { color: var(--skip-ink); }
+table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); font-size: 14px; }
+th, td { text-align: left; padding: .55rem .8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 700; } td.n, th.n { text-align: right; font-family: var(--mono); }
+.table-wrap { overflow-x: auto; }
+.reason { color: var(--mid); font-size: 14px; margin: .25rem 0 0; }
+ul.plain { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); }
+ul.plain li { padding: .55rem .8rem; border-bottom: 1px solid var(--line); display: flex; gap: .75rem; justify-content: space-between; flex-wrap: wrap; font-size: 14px; }
+ul.plain li:last-child { border-bottom: 0; }
+.two { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+.chart { background: var(--surface); border: 1px solid var(--line); padding: .75rem; overflow-x: auto; }
+.chart svg { display: block; width: 100%; height: auto; min-width: 20rem; }
+.legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: 14px; margin: .5rem 0 0; }
+.sw { display: inline-block; width: .8rem; height: .8rem; margin-right: .35rem; vertical-align: -1px; }
+.tip { min-height: 1.5rem; font-size: 14px; color: var(--mid); margin: .5rem 0 0; font-family: var(--mono); }
+.empty { color: var(--mid); }
+footer { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; border-top: 1px solid var(--line); color: var(--mid); font-size: 14px; }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+<header class="top">
+  <div class="bar">
+    <span class="brand"><img src="logo.svg" alt="" width="28" height="28"><span>Bewerbungs Tracker</span></span>
+    <nav class="links" aria-label="Links">
+      <a id="repoLink" href="https://github.com/TranceMeli/ApplicationTracker">Repository</a>
+      <a href="report/">Full report</a>
+      <button type="button" id="theme" aria-pressed="false">Dark theme</button>
+    </nav>
+  </div>
+</header>
+<main id="content">
+  <h1>Bewerbungs Tracker, Testreport</h1>
+  <p class="meta" id="meta">Loading the results ...</p>
+  <noscript><p>This page needs JavaScript to show the numbers. The <a href="report/">full report</a> works without it.</p></noscript>
+
+  <section aria-labelledby="h-total">
+    <h2 id="h-total">Overall result</h2>
+    <div class="hero" id="hero"></div>
+  </section>
+
+  <section aria-labelledby="h-layers">
+    <h2 id="h-layers">Three test levels</h2>
+    <div class="cards" id="layers"></div>
+  </section>
+
+  <section aria-labelledby="h-browsers">
+    <h2 id="h-browsers">Browser matrix</h2>
+    <div class="table-wrap" id="browsers" tabindex="0" role="region" aria-label="Browser matrix, scrollable"></div>
+    <div id="skipped"></div>
+  </section>
+
+  <section aria-labelledby="h-dist">
+    <h2 id="h-dist">Distribution by level</h2>
+    <div class="chart" id="dist" tabindex="0" role="region" aria-label="Distribution by level, scrollable"></div>
+    <p class="legend" id="legend"></p>
+  </section>
+
+  <section aria-labelledby="h-trend">
+    <h2 id="h-trend">Trend of the last runs</h2>
+    <div class="chart" id="trend" tabindex="0" role="region" aria-label="Trend of the last runs, scrollable"></div>
+    <p class="tip" id="tip" aria-live="polite">Hover or focus a point to see the run.</p>
+  </section>
+
+  <section aria-labelledby="h-lists">
+    <h2 id="h-lists">Failing and slowest tests</h2>
+    <div class="two">
+      <div><h3 id="h-fail">Failing tests</h3><div id="failing"></div></div>
+      <div><h3 id="h-slow">Slowest tests</h3><div id="slowest"></div></div>
+    </div>
+  </section>
+</main>
+<footer>
+  The tests are described in <a id="docsLink" href="https://github.com/TranceMeli/ApplicationTracker/blob/main/TESTING.md">TESTING.md</a>.
+  This page and the <a href="report/">full Allure report</a> are built automatically after every push to main.
+</footer>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  'use strict'
+  // ---- theme: system by default, a click on the button is remembered ----
+  var root = document.documentElement
+  var button = document.getElementById('theme')
+  function stored() { try { return localStorage.getItem('tracker.report.theme') } catch (e) { return null } }
+  function save(v) { try { localStorage.setItem('tracker.report.theme', v) } catch (e) { /* the choice then lasts for this visit */ } }
+  function apply(theme) {
+    root.setAttribute('data-theme', theme)
+    button.setAttribute('aria-pressed', String(theme === 'dark'))
+    button.textContent = theme === 'dark' ? 'Light theme' : 'Dark theme'
+  }
+  var start = stored() || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+  apply(start)
+  button.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'
+    save(next); apply(next)
+    if (data) { drawCharts() }
+  })
+
+  var data = window.TRACKER_REPORT
+  var NS = 'http://www.w3.org/2000/svg'
+  var STATUS = [
+    { key: 'passed', label: 'Passed', sym: '✓', css: 'c-pass' },
+    { key: 'failed', label: 'Failed', sym: '✗', css: 'c-fail' },
+    { key: 'broken', label: 'Broken', sym: '!', css: 'c-broken' },
+    { key: 'skipped', label: 'Skipped', sym: '–', css: 'c-skip' }
+  ]
+  function el(tag, attrs, text) {
+    var e = document.createElement(tag)
+    Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]) })
+    if (text !== undefined) e.textContent = text
+    return e
+  }
+  function svg(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag)
+    Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]) })
+    if (text !== undefined) e.textContent = text
+    return e
+  }
+  function css(name) { return getComputedStyle(root).getPropertyValue(name).trim() }
+  function dur(ms) {
+    if (ms < 1000) return ms + ' ms'
+    var s = ms / 1000
+    if (s < 60) return s.toFixed(1) + ' s'
+    return Math.floor(s / 60) + ' min ' + Math.round(s % 60) + ' s'
+  }
+  function when(iso) { return new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) }
+  function pct(a, b) { return b ? (Math.round((a / b) * 1000) / 10).toString().replace(/\.0$/, '') + ' %' : '–' }
+
+  if (!data) {
+    document.getElementById('meta').textContent = 'No results found (data.js is missing). Build the report first.'
+    return
+  }
+
+  // ---- header ----
+  var repoUrl = 'https://github.com/' + data.repository
+  document.getElementById('repoLink').href = repoUrl
+  document.getElementById('docsLink').href = repoUrl + '/blob/main/TESTING.md'
+  var meta = document.getElementById('meta')
+  meta.textContent = 'Last run ' + when(data.generatedAt) + ' · commit '
+  meta.appendChild(el('a', { href: repoUrl + '/commit/' + data.commit, class: 'mono' }, data.commit.slice(0, 7)))
+  meta.appendChild(document.createTextNode(' · branch '))
+  meta.appendChild(el('span', { class: 'mono' }, data.branch))
+
+  // ---- overall ----
+  var t = data.total
+  var bad = t.failed + t.broken
+  var hero = document.getElementById('hero')
+  var verdict = el('div', { class: 'stat verdict' + (bad ? ' bad' : ''), role: 'status' })
+  verdict.appendChild(el('span', { 'aria-hidden': 'true' }, bad ? '✗' : '✓'))
+  verdict.appendChild(el('span', {}, bad ? bad + ' of ' + t.total + ' tests failed' : 'All tests passed'))
+  hero.appendChild(verdict)
+  function stat(num, lab) {
+    var d = el('div', { class: 'stat' })
+    d.appendChild(el('div', { class: 'num' }, num))
+    d.appendChild(el('div', { class: 'lab' }, lab))
+    hero.appendChild(d)
+  }
+  stat(String(t.total), 'tests')
+  stat(pct(t.passed, t.total - t.skipped), 'pass rate (without skipped)')
+  stat(dur(data.wallClock), 'total time')
+  stat(String(t.skipped), 'skipped, with a reason below')
+
+  // ---- three levels ----
+  var layersBox = document.getElementById('layers')
+  ;['Backend', 'Frontend-Logik', 'Browser'].forEach(function (name) {
+    var l = data.layers[name]
+    if (!l) return
+    var card = el('article', { class: 'card', 'aria-label': name })
+    card.appendChild(el('h3', {}, name))
+    card.appendChild(el('p', { class: 'tool' }, l.tool))
+    card.appendChild(el('div', { class: 'big' }, String(l.total)))
+    var dl = el('dl', { class: 'counts' })
+    STATUS.forEach(function (s) {
+      var dt = el('dt', {}, s.label)
+      var dd = el('dd', { class: l[s.key] && s.key !== 'passed' ? s.css : '' }, s.sym + ' ' + l[s.key])
+      dl.appendChild(dt); dl.appendChild(dd)
+    })
+    dl.appendChild(el('dt', {}, 'Time'))
+    dl.appendChild(el('dd', {}, dur(l.duration)))
+    card.appendChild(dl)
+    layersBox.appendChild(card)
+  })
+
+  // ---- browsers ----
+  var names = Object.keys(data.browsers).sort()
+  var bbox = document.getElementById('browsers')
+  if (!names.length) {
+    bbox.appendChild(el('p', { class: 'empty' }, 'No browser results in this run.'))
+  } else {
+    var table = el('table')
+    table.appendChild(el('caption', { class: 'meta', style: 'text-align:left;padding-bottom:.4rem' }, 'The same browser tests run in every browser.'))
+    var head = el('tr')
+    ;['Browser', 'Tests', 'Passed', 'Failed', 'Skipped', 'Time'].forEach(function (h, i) { head.appendChild(el('th', { scope: 'col', class: i ? 'n' : '' }, h)) })
+    var thead = el('thead'); thead.appendChild(head); table.appendChild(thead)
+    var tbody = el('tbody')
+    names.forEach(function (n) {
+      var b = data.browsers[n]
+      var tr = el('tr')
+      tr.appendChild(el('th', { scope: 'row' }, n))
+      ;[b.total, '✓ ' + b.passed, (b.failed + b.broken ? '✗ ' : '') + (b.failed + b.broken), (b.skipped ? '– ' : '') + b.skipped, dur(b.duration)].forEach(function (v) { tr.appendChild(el('td', { class: 'n' }, String(v))) })
+      tbody.appendChild(tr)
+    })
+    table.appendChild(tbody)
+    bbox.appendChild(table)
+    var sk = document.getElementById('skipped')
+    names.forEach(function (n) {
+      var list = data.browsers[n].skippedTests
+      if (!list.length) return
+      sk.appendChild(el('h3', { style: 'margin-top:1rem' }, 'Skipped in ' + n))
+      var ul = el('ul', { class: 'plain' })
+      list.forEach(function (s) {
+        var li = el('li'); var box = el('div')
+        box.appendChild(el('a', { href: 'report/#/' + s.id }, s.name))
+        if (s.reason) box.appendChild(el('p', { class: 'reason' }, 'Reason: ' + s.reason))
+        li.appendChild(box); ul.appendChild(li)
+      })
+      sk.appendChild(ul)
+    })
+  }
+
+  // ---- lists ----
+  function list(target, items, extra) {
+    var box = document.getElementById(target)
+    if (!items.length) { box.appendChild(el('p', { class: 'empty' }, target === 'failing' ? 'None. ✓ Every test passed.' : 'No data.')); return }
+    var ul = el('ul', { class: 'plain' })
+    items.forEach(function (i) {
+      var li = el('li')
+      var left = el('div')
+      left.appendChild(el('a', { href: 'report/#/' + i.id }, i.name))
+      left.appendChild(el('p', { class: 'reason' }, i.layer + (i.browser ? ' · ' + i.browser : '')))
+      li.appendChild(left)
+      li.appendChild(el('span', { class: 'mono' }, extra(i)))
+      ul.appendChild(li)
+    })
+    box.appendChild(ul)
+  }
+  list('failing', data.failing, function (i) { return '✗ ' + i.status })
+  list('slowest', data.slowest, function (i) { return dur(i.duration) })
+
+  // ---- charts (plain SVG, drawn again when the theme changes) ----
+  function colorOf(key) { return css({ passed: '--pass', failed: '--fail', broken: '--broken', skipped: '--skip' }[key]) }
+
+  function drawDist() {
+    var box = document.getElementById('dist'); box.textContent = ''
+    var rows = ['Backend', 'Frontend-Logik', 'Browser'].filter(function (n) { return data.layers[n] })
+    var max = Math.max.apply(null, rows.map(function (n) { return data.layers[n].total }).concat([1]))
+    var W = 720, left = 130, right = 70, rowH = 44, H = rows.length * rowH + 16
+    var s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Tests per level, stacked by result' })
+    rows.forEach(function (n, i) {
+      var l = data.layers[n], y = 8 + i * rowH, x = left
+      s.appendChild(svg('text', { x: 0, y: y + 24, fill: css('--ink'), 'font-size': 14 }, n))
+      STATUS.forEach(function (st) {
+        var w = (l[st.key] / max) * (W - left - right)
+        if (!w) return
+        var r = svg('rect', { x: x, y: y, width: w, height: 30, fill: colorOf(st.key) })
+        r.appendChild(svg('title', {}, n + ': ' + l[st.key] + ' ' + st.label.toLowerCase()))
+        s.appendChild(r)
+        x += w
+      })
+      s.appendChild(svg('text', { x: x + 8, y: y + 21, fill: css('--ink'), 'font-size': 14, 'font-family': 'monospace' }, String(l.total)))
+    })
+    box.appendChild(s)
+  }
+
+  function drawLegend() {
+    var p = document.getElementById('legend'); p.textContent = ''
+    STATUS.forEach(function (s) {
+      var span = el('span'); var sw = el('span', { class: 'sw', 'aria-hidden': 'true' }); sw.style.background = colorOf(s.key)
+      span.appendChild(sw); span.appendChild(document.createTextNode(s.sym + ' ' + s.label)); p.appendChild(span)
+    })
+  }
+
+  function drawTrend() {
+    var box = document.getElementById('trend'); box.textContent = ''
+    var runs = data.trend
+    if (runs.length < 2) { box.appendChild(el('p', { class: 'empty' }, 'The trend appears after the second run (' + runs.length + ' so far).')); return }
+    var W = 720, H = 260, L = 48, R = 48, T = 16, B = 36
+    var maxTotal = Math.max.apply(null, runs.map(function (r) { return r.total })) || 1
+    var s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Number of tests (line) and pass rate (dots) over the last ' + runs.length + ' runs' })
+    function x(i) { return L + (i / (runs.length - 1)) * (W - L - R) }
+    function yTotal(v) { return T + (1 - v / maxTotal) * (H - T - B) }
+    function yRate(v) { return T + (1 - v) * (H - T - B) }
+    var line = css('--line'), ink = css('--ink'), mid = css('--mid')
+    ;[0, 0.5, 1].forEach(function (g) {
+      var y = yRate(g)
+      s.appendChild(svg('line', { x1: L, x2: W - R, y1: y, y2: y, stroke: line }))
+      s.appendChild(svg('text', { x: W - R + 6, y: y + 4, fill: mid, 'font-size': 12 }, Math.round(g * 100) + ' %'))
+      s.appendChild(svg('text', { x: L - 6, y: y + 4, fill: mid, 'font-size': 12, 'text-anchor': 'end' }, String(Math.round(g * maxTotal))))
+    })
+    s.appendChild(svg('polyline', { fill: 'none', stroke: ink, 'stroke-width': 2, points: runs.map(function (r, i) { return x(i) + ',' + yTotal(r.total) }).join(' ') }))
+    s.appendChild(svg('polyline', { fill: 'none', stroke: css('--pass'), 'stroke-width': 2, 'stroke-dasharray': '5 4', points: runs.map(function (r, i) { return x(i) + ',' + yRate(r.rate) }).join(' ') }))
+    var tip = document.getElementById('tip')
+    runs.forEach(function (r, i) {
+      var text = new Date(r.time).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) + ' · ' + r.total + ' tests · ' + pct(r.passed, r.total) + ' passed'
+      var g = svg('g', { tabindex: 0, role: 'img', 'aria-label': text })
+      var c = svg('circle', { cx: x(i), cy: yRate(r.rate), r: 5, fill: r.rate === 1 ? css('--pass') : css('--fail'), stroke: css('--surface'), 'stroke-width': 2 })
+      var c2 = svg('rect', { x: x(i) - 5, y: yTotal(r.total) - 5, width: 10, height: 10, fill: ink, stroke: css('--surface'), 'stroke-width': 2 })
+      g.appendChild(c); g.appendChild(c2)
+      var show = function () { tip.textContent = text }
+      g.addEventListener('mouseenter', show); g.addEventListener('focus', show)
+      s.appendChild(g)
+    })
+    ;[0, runs.length - 1].forEach(function (i) {
+      s.appendChild(svg('text', { x: x(i), y: H - 12, fill: mid, 'font-size': 12, 'text-anchor': i ? 'end' : 'start' }, new Date(runs[i].time).toLocaleDateString('en-GB', { dateStyle: 'medium' })))
+    })
+    box.appendChild(s)
+    box.appendChild(el('p', { class: 'legend' }, '■ number of tests (left axis) · ● pass rate (right axis, dashed line)'))
+  }
+
+  function drawCharts() { drawDist(); drawLegend(); drawTrend() }
+  drawCharts()
+})()
+</script>
+</body>
+</html>
