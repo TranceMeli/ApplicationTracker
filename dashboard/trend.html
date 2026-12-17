@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trend, Bewerbungs Tracker Testreport</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tracker.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to the content</a>
+<header id="header"></header>
+<main id="content">
+  <p class="crumbs"><a href="index.html">Overview</a> › Trend</p>
+  <h1>Trend of the last runs</h1>
+  <p class="meta" id="meta">Loading the results ...</p>
+  <section aria-labelledby="h-count"><h2 id="h-count">Number of tests</h2><div class="chart" id="c-count" tabindex="0" role="region" aria-label="Number of tests per run, scrollable"></div></section>
+  <section aria-labelledby="h-rate"><h2 id="h-rate">Pass rate</h2><div class="chart" id="c-rate" tabindex="0" role="region" aria-label="Pass rate per run, scrollable"></div></section>
+  <section aria-labelledby="h-time"><h2 id="h-time">Time of a run</h2><div class="chart" id="c-time" tabindex="0" role="region" aria-label="Time per run, scrollable"></div></section>
+  <p class="tip" id="tip" aria-live="polite">Hover or focus a point to see the run.</p>
+  <section aria-labelledby="h-runs"><h2 id="h-runs">The runs</h2><div id="runs"></div></section>
+</main>
+<footer id="footer"></footer>
+<script src="data.js"></script>
+<script src="tracker.js"></script>
+<script>Tracker.trend()</script>
+</body>
+</html>

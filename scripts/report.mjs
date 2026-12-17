@@ -105,6 +105,7 @@ function build() {
   const out = run(process.execPath, [allureCli, '--no-update-notifier', 'generate', '--clean', '--config', join(root, 'allurerc.mjs'), '--cwd', root], { stdio: 'inherit' })
   if (out.status !== 0) process.exit(out.status ?? 1)
   removeAnalytics()
+  brandReport()
   copyFileSync(join(root, 'dashboard', 'logo.svg'), join(report, 'logo.svg'))
   makeSite()
 }
@@ -119,6 +120,28 @@ function removeAnalytics() {
     .replace(/<script>\s*window\.dataLayer[\s\S]*?<\/script>/g, '')
   if (/googletagmanager|google-analytics|gtag\(/.test(cleaned)) throw new Error('The analytics code of the report could not be removed. Update removeAnalytics() in scripts/report.mjs.')
   writeFileSync(file, cleaned)
+}
+
+// A thin bar above the Allure report with the logo and the links back to the pages of the dashboard (same look as those pages).
+function brandReport() {
+  const file = join(report, 'index.html')
+  const links = [['../index.html', 'Overview'], ['../backend.html', 'Backend'], ['../frontend.html', 'Frontend'], ['../browser.html', 'Browser'], ['../trend.html', 'Trend']]
+  const bar = `<nav id="tracker-bar" aria-label="Test dashboard"><a class="brand" href="../index.html"><img src="logo.svg" alt="" width="22" height="22">Bewerbungs Tracker</a>${links
+    .map(([href, text]) => `<a href="${href}">${text}</a>`)
+    .join('')}<span>Full report</span></nav>`
+  const style = `<style>
+#tracker-bar{position:fixed;top:0;left:0;right:0;z-index:2147483000;height:40px;display:flex;align-items:center;gap:1.1rem;padding:0 1rem;background:#fff;color:#1F2328;border-bottom:1px solid #DDDEDA;border-top:3px solid #C6E03B;font:14px/1 system-ui,'Segoe UI',Roboto,sans-serif}
+#tracker-bar a{color:inherit;text-underline-offset:.2em}#tracker-bar .brand{display:flex;align-items:center;gap:.5rem;font-weight:700;text-decoration:none;margin-right:.5rem}
+#tracker-bar span{margin-left:auto;font-weight:700}
+@media (prefers-color-scheme:dark){#tracker-bar{background:#1F2328;color:#F6F6F3;border-bottom-color:#434950}}
+#tracker-bar a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+html{padding-top:40px}
+@media (max-width:40rem){#tracker-bar{gap:.7rem;overflow-x:auto}#tracker-bar span{display:none}}
+</style>`
+  let html = readFileSync(file, 'utf8')
+  html = html.replace(/<link rel="icon"[^>]*>/, '<link rel="icon" href="logo.svg" type="image/svg+xml">')
+  html = html.replace('</head>', `${style}\n</head>`).replace(/<body([^>]*)>/, `<body$1>${bar}`)
+  writeFileSync(file, html)
 }
 
 // The start page next to the report, the layout that is published: index.html and report/.

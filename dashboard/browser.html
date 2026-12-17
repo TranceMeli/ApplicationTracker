@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser, Bewerbungs Tracker Testreport</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="tracker.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to the content</a>
+<header id="header"></header>
+<main id="content">
+  <p class="crumbs"><a href="index.html">Overview</a> › Browser</p>
+  <h1 id="title">Browser tests</h1>
+  <p class="meta" id="meta">Loading the results ...</p>
+  <p class="meta" id="tool"></p>
+
+  <section aria-labelledby="h-total">
+    <h2 id="h-total">Result</h2>
+    <div class="hero" id="hero"></div>
+    <div id="browserRings" style="margin-top:1rem"></div>
+  </section>
+
+  <section aria-labelledby="h-tiles">
+    <h2 id="h-tiles">All <span id="unit"></span> at a glance</h2>
+    <p class="meta">One tile per group. The colour is the worst result, the bar shows all results. A click opens its tests in the comparison below.</p>
+    <div id="tiles" style="margin-top:.75rem"></div>
+    <p class="legend" id="legend"></p>
+  </section>
+
+  <section aria-labelledby="h-bars">
+    <h2 id="h-bars">Where the time goes</h2>
+    <div class="chart" id="bars" tabindex="0" role="region" aria-label="Test time per group, scrollable"></div>
+  </section>
+
+
+  <section aria-labelledby="h-cmp">
+    <h2 id="h-cmp">Compare the browsers</h2>
+    <div id="cmpstats"></div>
+    <h3 style="margin-top:1rem">Different result per browser</h3>
+    <div id="differs"></div>
+    <div id="skipped"></div>
+    <h3 style="margin-top:1.5rem">Result per spec file</h3>
+    <div id="matrix"></div>
+    <h3 style="margin-top:1.5rem">Every test in every browser</h3>
+    <div id="cmplists"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<script src="data.js"></script>
+<script src="tracker.js"></script>
+<script>Tracker.layer('Browser', 'browser'); Tracker.browsers()</script>
+</body>
+</html>

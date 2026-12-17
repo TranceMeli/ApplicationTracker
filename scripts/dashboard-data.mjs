@@ -42,6 +42,38 @@ export function buildDashboardData({ reportDir, historyFile, outFile, repository
     }
   }
   const brief = (r) => ({ id: r.id, name: r.name, layer: label(r, 'parentSuite') ?? '', browser: label(r, 'browser') ?? '', status: r.status, duration: r.duration ?? 0 })
+  // The tests of every layer, grouped the way people think of them: a test class (backend), a test file (frontend logic and browser).
+  const groupOf = (r, layer) => {
+    if (layer === 'Backend') return { name: label(r, 'subSuite') ?? label(r, 'suite') ?? 'tests', file: label(r, 'suite') ?? '' }
+    if (layer === 'Frontend-Logik') {
+      const file = /(tests\/[^#]+\.test\.js)/.exec(r.fullName ?? '')?.[1]
+      return { name: file ? file.replace(/^tests\//, '') : (label(r, 'suite') ?? 'tests'), file: file ?? '' }
+    }
+    return { name: label(r, 'suite') ?? 'tests', file: label(r, 'suite') ?? '' }
+  }
+  const groups = {}
+  for (const r of results) {
+    const layer = label(r, 'parentSuite') ?? 'Other'
+    const g = groupOf(r, layer)
+    const list = (groups[layer] ??= new Map())
+    if (!list.has(g.name)) list.set(g.name, { name: g.name, file: g.file, ...empty(), tests: [] })
+    const entry = list.get(g.name)
+    add(entry, r)
+    entry.tests.push({ ...brief(r), title: (r.titlePath ?? []).slice(-1)[0] ?? '', start: r.start ?? 0 })
+  }
+  const groupLists = Object.fromEntries(
+    Object.entries(groups).map(([layer, map]) => [layer, [...map.values()].sort((a, b) => a.name.localeCompare(b.name))]),
+  )
+  for (const list of Object.values(groupLists)) for (const g of list) g.tests.sort((a, b) => a.start - b.start)
+
+  // The same browser test in every browser: one row per test with the result of each browser.
+  const compare = {}
+  for (const r of results.filter((x) => label(x, 'browser'))) {
+    const key = `${label(r, 'suite')}\u0000${(r.fullName ?? r.name).replace(/\s+/g, ' ')}`
+    compare[key] ??= { file: label(r, 'suite') ?? '', name: r.name, results: {} }
+    compare[key].results[label(r, 'browser')] = { id: r.id, status: r.status, duration: r.duration ?? 0 }
+  }
+
   const failing = results.filter((r) => r.status === 'failed' || r.status === 'broken').map(brief).slice(0, 5)
   const slowest = [...results].sort((a, b) => (b.duration ?? 0) - (a.duration ?? 0)).slice(0, 5).map(brief)
 
@@ -55,7 +87,16 @@ export function buildDashboardData({ reportDir, historyFile, outFile, repository
         .map((run) => {
           const all = Object.values(run.testResults ?? {})
           const passed = all.filter((t) => t.status === 'passed').length
-          return { time: run.timestamp, total: all.length, passed, rate: all.length ? passed / all.length : 0 }
+          const starts = all.map((t) => t.start).filter(Boolean)
+          const stops = all.map((t) => t.stop).filter(Boolean)
+          return {
+            time: run.timestamp,
+            total: all.length,
+            passed,
+            skipped: all.filter((t) => t.status === 'skipped').length,
+            rate: all.length ? passed / all.length : 0,
+            duration: starts.length ? Math.max(...stops) - Math.min(...starts) : 0,
+          }
         })
         .slice(-20)
     : []
@@ -70,6 +111,8 @@ export function buildDashboardData({ reportDir, historyFile, outFile, repository
     wallClock: starts.length ? Math.max(...stops) - Math.min(...starts) : 0,
     layers,
     browsers,
+    groups: groupLists,
+    compare: Object.values(compare),
     failing,
     slowest,
     trend,
