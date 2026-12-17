@@ -5,8 +5,8 @@
 ![Django](https://img.shields.io/badge/Django-092E20?style=for-the-badge&logo=django&logoColor=white)
 ![Vue.js](https://img.shields.io/badge/Vue.js-4FC08D?style=for-the-badge&logo=vuedotjs&logoColor=white)
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
-[![Tests](https://github.com/TranceMeli/ApplicationTracker/actions/workflows/tests.yml/badge.svg)](https://github.com/TranceMeli/ApplicationTracker/actions/workflows/tests.yml)
-[![Test dashboard](https://img.shields.io/badge/Test%20dashboard-Allure-C6E03B?style=flat&labelColor=1F2328)](https://trancemeli.github.io/ApplicationTracker/)
+[![Tests](https://img.shields.io/github/actions/workflow/status/TranceMeli/ApplicationTracker/tests.yml?branch=main&style=for-the-badge&label=Tests&logo=githubactions&logoColor=white)](https://github.com/TranceMeli/ApplicationTracker/actions/workflows/tests.yml)
+[![Test dashboard](https://img.shields.io/badge/Test%20Dashboard-Allure-C6E03B?style=for-the-badge&labelColor=1F2328&logoColor=C6E03B)](https://trancemeli.github.io/ApplicationTracker/)
 
 A web app for people who apply for jobs: it keeps every application from the first contact to the final answer in one place, with the status, the dates to remember and the documents you sent. It runs on your own computer and stores everything locally. The backend is a Django REST API with a SQLite database, the frontend is a Vue 3 single-page app built with Vite.
 
